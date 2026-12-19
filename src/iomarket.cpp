@@ -29,6 +29,14 @@
 
 #include <fmt/format.h>
 
+// fmt 10+ nie formatuje zwyklych enumow automatycznie - formatujemy je jako int
+template <> struct fmt::formatter<MarketAction_t> : fmt::formatter<int> {
+	auto format(MarketAction_t v, fmt::format_context& ctx) const { return fmt::formatter<int>::format(static_cast<int>(v), ctx); }
+};
+template <> struct fmt::formatter<MarketOfferState_t> : fmt::formatter<int> {
+	auto format(MarketOfferState_t v, fmt::format_context& ctx) const { return fmt::formatter<int>::format(static_cast<int>(v), ctx); }
+};
+
 extern ConfigManager g_config;
 extern Game g_game;
 

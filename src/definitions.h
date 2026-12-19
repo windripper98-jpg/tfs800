@@ -20,6 +20,11 @@
 #ifndef FS_DEFINITIONS_H_877452FEC245450C9F96B8FD268D8963
 #define FS_DEFINITIONS_H_877452FEC245450C9F96B8FD268D8963
 
+// fmt wymaga /utf-8 dla obslugi Unicode; ten starszy kod jest budowany bez tej opcji
+#ifndef FMT_UNICODE
+#define FMT_UNICODE 0
+#endif
+
 static constexpr auto STATUS_SERVER_NAME = "The Forgotten Server";
 static constexpr auto STATUS_SERVER_VERSION = "1.5 (Nekiro's 8.00 downgrade)";
 static constexpr auto STATUS_SERVER_DEVELOPERS = "Mark Samman";

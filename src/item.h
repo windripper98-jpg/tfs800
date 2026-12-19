@@ -28,6 +28,7 @@
 #include <typeinfo>
 
 #include <boost/variant.hpp>
+#include <variant>
 #include <deque>
 
 class Creature;
@@ -217,28 +218,28 @@ class ItemAttributes
 
 		struct CustomAttribute
 		{
-			typedef boost::variant<boost::blank, std::string, int64_t, double, bool> VariantAttribute;
+			typedef std::variant<std::monostate, std::string, int64_t, double, bool> VariantAttribute;
 			VariantAttribute value;
 
-			CustomAttribute() : value(boost::blank()) {}
+			CustomAttribute() : value(std::monostate()) {}
 
 			template<typename T>
 			explicit CustomAttribute(const T& v) : value(v) {}
 
 			template<typename T>
 			void set(const T& v) {
-				value = v;
+				value.emplace<T>(v);
 			}
 
 			template<typename T>
 			const T& get();
 
-			struct PushLuaVisitor : public boost::static_visitor<> {
+			struct PushLuaVisitor {
 				lua_State* L;
 
-				explicit PushLuaVisitor(lua_State* L) : boost::static_visitor<>(), L(L) {}
+				explicit PushLuaVisitor(lua_State* L) : L(L) {}
 
-				void operator()(const boost::blank&) const {
+				void operator()(const std::monostate&) const {
 					lua_pushnil(L);
 				}
 
@@ -260,15 +261,15 @@ class ItemAttributes
 			};
 
 			void pushToLua(lua_State* L) const {
-				boost::apply_visitor(PushLuaVisitor(L), value);
+				std::visit(PushLuaVisitor(L), value);
 			}
 
-			struct SerializeVisitor : public boost::static_visitor<> {
+			struct SerializeVisitor {
 				PropWriteStream& propWriteStream;
 
-				explicit SerializeVisitor(PropWriteStream& propWriteStream) : boost::static_visitor<>(), propWriteStream(propWriteStream) {}
+				explicit SerializeVisitor(PropWriteStream& propWriteStream) : propWriteStream(propWriteStream) {}
 
-				void operator()(const boost::blank&) const {
+				void operator()(const std::monostate&) const {
 				}
 
 				void operator()(const std::string& v) const {
@@ -282,8 +283,8 @@ class ItemAttributes
 			};
 
 			void serialize(PropWriteStream& propWriteStream) const {
-				propWriteStream.write<uint8_t>(static_cast<uint8_t>(value.which()));
-				boost::apply_visitor(SerializeVisitor(propWriteStream), value);
+				propWriteStream.write<uint8_t>(static_cast<uint8_t>(value.index()));
+				std::visit(SerializeVisitor(propWriteStream), value);
 			}
 
 			bool unserialize(PropStream& propStream) {
@@ -331,7 +332,7 @@ class ItemAttributes
 					}
 
 					default: {
-						value = boost::blank();
+						value = std::monostate();
 						return false;
 					}
 				}

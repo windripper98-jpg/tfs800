@@ -184,3 +184,7 @@ pip-log.txt
 ## TFS / OT
 #############
 config.lua
+
+/vcpkg_installed/
+log.txt
+popraw-tfs800.ps1

@@ -113,66 +113,67 @@ void Game::setGameState(GameState_t newState)
 
 	gameState = newState;
 	switch (newState) {
-		case GAME_STATE_INIT: {
-			groups.load();
-			g_chat->load();
+	case GAME_STATE_INIT: {
+		groups.load();
+		g_chat->load();
 
-			map.spawns.startup();
+		map.spawns.startup();
 
-			raids.loadFromXml();
-			raids.startup();
+		raids.loadFromXml();
+		raids.startup();
 
-			quests.loadFromXml();
-			mounts.loadFromXml();
+		quests.loadFromXml();
+		mounts.loadFromXml();
 
-			loadMotdNum();
-			loadPlayersRecord();
-			loadAccountStorageValues();
+		loadMotdNum();
+		loadPlayersRecord();
+		loadAccountStorageValues();
 
-			g_globalEvents->startup();
-			break;
+		g_globalEvents->startup();
+		break;
+	}
+
+	case GAME_STATE_SHUTDOWN: {
+		g_globalEvents->execute(GLOBALEVENT_SHUTDOWN);
+
+		//kick all players that are still online
+		auto it = players.begin();
+		while (it != players.end()) {
+			it->second->kickPlayer(true);
+			it = players.begin();
 		}
 
-		case GAME_STATE_SHUTDOWN: {
-			g_globalEvents->execute(GLOBALEVENT_SHUTDOWN);
+		saveMotdNum();
+		saveGameState();
 
-			//kick all players that are still online
-			auto it = players.begin();
-			while (it != players.end()) {
+		g_dispatcher.addTask(
+			createTask(std::bind(&Game::shutdown, this)));
+
+		g_scheduler.stop();
+		g_databaseTasks.stop();
+		g_dispatcher.stop();
+		break;
+	}
+
+	case GAME_STATE_CLOSED: {
+		/* kick all players without the CanAlwaysLogin flag */
+		auto it = players.begin();
+		while (it != players.end()) {
+			if (!it->second->hasFlag(PlayerFlag_CanAlwaysLogin)) {
 				it->second->kickPlayer(true);
 				it = players.begin();
 			}
-
-			saveMotdNum();
-			saveGameState();
-
-			g_dispatcher.addTask(
-				createTask(std::bind(&Game::shutdown, this)));
-
-			g_scheduler.stop();
-			g_databaseTasks.stop();
-			g_dispatcher.stop();
-			break;
-		}
-
-		case GAME_STATE_CLOSED: {
-			/* kick all players without the CanAlwaysLogin flag */
-			auto it = players.begin();
-			while (it != players.end()) {
-				if (!it->second->hasFlag(PlayerFlag_CanAlwaysLogin)) {
-					it->second->kickPlayer(true);
-					it = players.begin();
-				} else {
-					++it;
-				}
+			else {
+				++it;
 			}
-
-			saveGameState();
-			break;
 		}
 
-		default:
-			break;
+		saveGameState();
+		break;
+	}
+
+	default:
+		break;
 	}
 }
 
@@ -238,42 +239,43 @@ Thing* Game::internalGetThing(Player* player, const Position& pos, int32_t index
 
 		Thing* thing;
 		switch (type) {
-			case STACKPOS_LOOK: {
-				return tile->getTopVisibleThing(player);
-			}
+		case STACKPOS_LOOK: {
+			return tile->getTopVisibleThing(player);
+		}
 
-			case STACKPOS_MOVE: {
-				Item* item = tile->getTopDownItem();
-				if (item && item->isMoveable()) {
-					thing = item;
-				} else {
-					thing = tile->getTopVisibleCreature(player);
-				}
-				break;
+		case STACKPOS_MOVE: {
+			Item* item = tile->getTopDownItem();
+			if (item && item->isMoveable()) {
+				thing = item;
 			}
-
-			case STACKPOS_USEITEM: {
-				thing = tile->getUseItem(index);
-				break;
-			}
-
-			case STACKPOS_TOPDOWN_ITEM: {
-				thing = tile->getTopDownItem();
-				break;
-			}
-
-			case STACKPOS_USETARGET: {
+			else {
 				thing = tile->getTopVisibleCreature(player);
-				if (!thing) {
-					thing = tile->getUseItem(index);
-				}
-				break;
 			}
+			break;
+		}
 
-			default: {
-				thing = nullptr;
-				break;
+		case STACKPOS_USEITEM: {
+			thing = tile->getUseItem(index);
+			break;
+		}
+
+		case STACKPOS_TOPDOWN_ITEM: {
+			thing = tile->getTopDownItem();
+			break;
+		}
+
+		case STACKPOS_USETARGET: {
+			thing = tile->getTopVisibleCreature(player);
+			if (!thing) {
+				thing = tile->getUseItem(index);
 			}
+			break;
+		}
+
+		default: {
+			thing = nullptr;
+			break;
+		}
 		}
 
 		if (player && tile->hasFlag(TILESTATE_SUPPORTS_HANGABLE)) {
@@ -283,7 +285,8 @@ Thing* Game::internalGetThing(Player* player, const Position& pos, int32_t index
 					if (player->getPosition().x + 1 == tile->getPosition().x) {
 						thing = nullptr;
 					}
-				} else { // horizontal
+				}
+				else { // horizontal
 					if (player->getPosition().y + 1 == tile->getPosition().y) {
 						thing = nullptr;
 					}
@@ -319,7 +322,8 @@ Thing* Game::internalGetThing(Player* player, const Position& pos, int32_t index
 
 		uint8_t slot = pos.z;
 		return parentContainer->getItemByIndex(player->getContainerIndex(fromCid) + slot);
-	} else if (pos.y == 0 && pos.z == 0) {
+	}
+	else if (pos.y == 0 && pos.z == 0) {
 		const ItemType& it = Item::items.getItemIdByClientId(spriteId);
 		if (it.id == 0) {
 			return nullptr;
@@ -328,7 +332,8 @@ Thing* Game::internalGetThing(Player* player, const Position& pos, int32_t index
 		int32_t subType;
 		if (it.isFluidContainer() && index < static_cast<int32_t>(sizeof(reverseFluidMap) / sizeof(uint8_t))) {
 			subType = reverseFluidMap[index];
-		} else {
+		}
+		else {
 			subType = -1;
 		}
 
@@ -361,11 +366,13 @@ void Game::internalGetPosition(Item* item, Position& pos, uint8_t& stackpos)
 				pos.y = static_cast<uint16_t>(0x40) | static_cast<uint16_t>(player->getContainerID(container));
 				pos.z = container->getThingIndex(item);
 				stackpos = pos.z;
-			} else {
+			}
+			else {
 				pos.y = player->getThingIndex(item);
 				stackpos = pos.y;
 			}
-		} else if (Tile* tile = topParent->getTile()) {
+		}
+		else if (Tile* tile = topParent->getTile()) {
 			pos = tile->getPosition();
 			stackpos = tile->getThingIndex(item);
 		}
@@ -376,9 +383,11 @@ Creature* Game::getCreatureByID(uint32_t id)
 {
 	if (id <= Player::playerAutoID) {
 		return getPlayerByID(id);
-	} else if (id <= Monster::monsterAutoID) {
+	}
+	else if (id <= Monster::monsterAutoID) {
 		return getMonsterByID(id);
-	} else if (id <= Npc::npcAutoID) {
+	}
+	else if (id <= Npc::npcAutoID) {
 		return getNpcByID(id);
 	}
 	return nullptr;
@@ -442,8 +451,8 @@ Creature* Game::getCreatureByName(const std::string& s)
 		auto name = it.second->getName();
 		return lowerCaseName.size() == name.size() && std::equal(lowerCaseName.begin(), lowerCaseName.end(), name.begin(), [](char a, char b) {
 			return a == std::tolower(b);
-		});
-	};
+			});
+		};
 
 	{
 		auto it = std::find_if(npcs.begin(), npcs.end(), equalCreatureName);
@@ -519,7 +528,8 @@ ReturnValue Game::getPlayerByNameWildcard(const std::string& s, Player*& player)
 		}
 
 		player = getPlayerByName(result);
-	} else {
+	}
+	else {
 		player = getPlayerByName(s);
 	}
 
@@ -642,7 +652,7 @@ void Game::executeDeath(uint32_t creatureId)
 }
 
 void Game::playerMoveThing(uint32_t playerId, const Position& fromPos,
-                           uint16_t spriteId, uint8_t fromStackPos, const Position& toPos, uint8_t count)
+	uint16_t spriteId, uint8_t fromStackPos, const Position& toPos, uint8_t count)
 {
 	Player* player = getPlayerByID(playerId);
 	if (!player) {
@@ -653,10 +663,12 @@ void Game::playerMoveThing(uint32_t playerId, const Position& fromPos,
 	if (fromPos.x == 0xFFFF) {
 		if (fromPos.y & 0x40) {
 			fromIndex = fromPos.z;
-		} else {
+		}
+		else {
 			fromIndex = static_cast<uint8_t>(fromPos.y);
 		}
-	} else {
+	}
+	else {
 		fromIndex = fromStackPos;
 	}
 
@@ -674,14 +686,19 @@ void Game::playerMoveThing(uint32_t playerId, const Position& fromPos,
 		}
 
 		if (Position::areInRange<1, 1, 0>(movingCreature->getPosition(), player->getPosition())) {
+			// every drag = separate push after MOVE_CREATURE_INTERVAL, independent of other actions
+			// (spells, runes, items, walking) and of previous drags (no replacing / timer reset)
 			SchedulerTask* task = createSchedulerTask(MOVE_CREATURE_INTERVAL,
-			                      std::bind(&Game::playerMoveCreatureByID, this, player->getID(),
-			                                  movingCreature->getID(), movingCreature->getPosition(), tile->getPosition()));
-			player->setNextActionTask(task);
-		} else {
+				std::bind(&Game::playerPushCreatureDelayed, this, player->getID(),
+					player->getPosition(), movingCreature->getID(), tile->getPosition()));
+			g_scheduler.addEvent(task);
+			player->resetIdleTime();
+		}
+		else {
 			playerMoveCreature(player, movingCreature, movingCreature->getPosition(), tile);
 		}
-	} else if (thing->getItem()) {
+	}
+	else if (thing->getItem()) {
 		Cylinder* toCylinder = internalGetCylinder(player, toPos);
 		if (!toCylinder) {
 			player->sendCancelMessage(RETURNVALUE_NOTPOSSIBLE);
@@ -713,9 +730,35 @@ void Game::playerMoveCreatureByID(uint32_t playerId, uint32_t movingCreatureId, 
 	playerMoveCreature(player, movingCreature, movingCreatureOrigPos, toTile);
 }
 
-void Game::playerMoveCreature(Player* player, Creature* movingCreature, const Position& movingCreatureOrigPos, Tile* toTile)
+void Game::playerPushCreatureDelayed(uint32_t playerId, const Position& playerPos, uint32_t movingCreatureId, const Position& toPos)
 {
-	if (!player->canDoAction()) {
+	Player* player = getPlayerByID(playerId);
+	if (!player) {
+		return;
+	}
+
+	Creature* movingCreature = getCreatureByID(movingCreatureId);
+	if (!movingCreature) {
+		return;
+	}
+
+	// only requirement: target must still be next to the player (walking, spells, runes etc. don't cancel it)
+	if (!Position::areInRange<1, 1, 0>(movingCreature->getPosition(), player->getPosition())) {
+		return;
+	}
+
+	Tile* toTile = map.getTile(toPos);
+	if (!toTile) {
+		player->sendCancelMessage(RETURNVALUE_NOTPOSSIBLE);
+		return;
+	}
+
+	playerMoveCreature(player, movingCreature, movingCreature->getPosition(), toTile, true);
+}
+
+void Game::playerMoveCreature(Player* player, Creature* movingCreature, const Position& movingCreatureOrigPos, Tile* toTile, bool ignoreActionDelay /*= false*/)
+{
+	if (!ignoreActionDelay && !player->canDoAction()) {
 		uint32_t delay = player->getNextActionTime();
 		SchedulerTask* task = createSchedulerTask(delay, std::bind(&Game::playerMoveCreatureByID,
 			this, player->getID(), movingCreature->getID(), movingCreatureOrigPos, toTile->getPosition()));
@@ -728,25 +771,28 @@ void Game::playerMoveCreature(Player* player, Creature* movingCreature, const Po
 		return;
 	}
 
-	player->setNextActionTask(nullptr);
+	if (!ignoreActionDelay) {
+		player->setNextActionTask(nullptr);
+	}
 
 	if (!Position::areInRange<1, 1, 0>(movingCreatureOrigPos, player->getPosition())) {
 		//need to walk to the creature first before moving it
 		std::vector<Direction> listDir;
 		if (player->getPathTo(movingCreatureOrigPos, listDir, 0, 1, true, true)) {
 			g_dispatcher.addTask(createTask(std::bind(&Game::playerAutoWalk,
-			                                this, player->getID(), std::move(listDir))));
+				this, player->getID(), std::move(listDir))));
 			SchedulerTask* task = createSchedulerTask(RANGE_MOVE_CREATURE_INTERVAL, std::bind(&Game::playerMoveCreatureByID, this,
 				player->getID(), movingCreature->getID(), movingCreatureOrigPos, toTile->getPosition()));
 			player->setNextWalkActionTask(task);
-		} else {
+		}
+		else {
 			player->sendCancelMessage(RETURNVALUE_THEREISNOWAY);
 		}
 		return;
 	}
 
 	if ((!movingCreature->isPushable() && !player->hasFlag(PlayerFlag_CanPushAllCreatures)) ||
-	        (movingCreature->isInGhostMode() && !player->canSeeGhostMode(movingCreature))) {
+		(movingCreature->isInGhostMode() && !player->canSeeGhostMode(movingCreature))) {
 		player->sendCancelMessage(RETURNVALUE_NOTMOVEABLE);
 		return;
 	}
@@ -763,10 +809,12 @@ void Game::playerMoveCreature(Player* player, Creature* movingCreature, const Po
 		if (toTile->hasFlag(TILESTATE_BLOCKPATH)) {
 			player->sendCancelMessage(RETURNVALUE_NOTENOUGHROOM);
 			return;
-		} else if ((movingCreature->getZone() == ZONE_PROTECTION && !toTile->hasFlag(TILESTATE_PROTECTIONZONE)) || (movingCreature->getZone() == ZONE_NOPVP && !toTile->hasFlag(TILESTATE_NOPVPZONE))) {
+		}
+		else if ((movingCreature->getZone() == ZONE_PROTECTION && !toTile->hasFlag(TILESTATE_PROTECTIONZONE)) || (movingCreature->getZone() == ZONE_NOPVP && !toTile->hasFlag(TILESTATE_NOPVPZONE))) {
 			player->sendCancelMessage(RETURNVALUE_NOTPOSSIBLE);
 			return;
-		} else {
+		}
+		else {
 			if (CreatureVector* tileCreatures = toTile->getCreatures()) {
 				for (Creature* tileCreature : *tileCreatures) {
 					if (!tileCreature->isInGhostMode()) {
@@ -903,12 +951,12 @@ void Game::playerMoveItemByPlayerID(uint32_t playerId, const Position& fromPos, 
 }
 
 void Game::playerMoveItem(Player* player, const Position& fromPos,
-                          uint16_t spriteId, uint8_t fromStackPos, const Position& toPos, uint8_t count, Item* item, Cylinder* toCylinder)
+	uint16_t spriteId, uint8_t fromStackPos, const Position& toPos, uint8_t count, Item* item, Cylinder* toCylinder)
 {
 	if (!player->canDoAction()) {
 		uint32_t delay = player->getNextActionTime();
 		SchedulerTask* task = createSchedulerTask(delay, std::bind(&Game::playerMoveItemByPlayerID, this,
-		                      player->getID(), fromPos, spriteId, fromStackPos, toPos, count));
+			player->getID(), fromPos, spriteId, fromStackPos, toPos, count));
 		player->setNextActionTask(task);
 		return;
 	}
@@ -920,10 +968,12 @@ void Game::playerMoveItem(Player* player, const Position& fromPos,
 		if (fromPos.x == 0xFFFF) {
 			if (fromPos.y & 0x40) {
 				fromIndex = fromPos.z;
-			} else {
+			}
+			else {
 				fromIndex = static_cast<uint8_t>(fromPos.y);
 			}
-		} else {
+		}
+		else {
 			fromIndex = fromStackPos;
 		}
 
@@ -972,12 +1022,13 @@ void Game::playerMoveItem(Player* player, const Position& fromPos,
 		std::vector<Direction> listDir;
 		if (player->getPathTo(item->getPosition(), listDir, 0, 1, true, true)) {
 			g_dispatcher.addTask(createTask(std::bind(&Game::playerAutoWalk,
-			                                this, player->getID(), std::move(listDir))));
+				this, player->getID(), std::move(listDir))));
 
 			SchedulerTask* task = createSchedulerTask(RANGE_MOVE_ITEM_INTERVAL, std::bind(&Game::playerMoveItemByPlayerID, this,
-			                      player->getID(), fromPos, spriteId, fromStackPos, toPos, count));
+				player->getID(), fromPos, spriteId, fromStackPos, toPos, count));
 			player->setNextWalkActionTask(task);
-		} else {
+		}
+		else {
 			player->sendCancelMessage(RETURNVALUE_THEREISNOWAY);
 		}
 		return;
@@ -995,7 +1046,8 @@ void Game::playerMoveItem(Player* player, const Position& fromPos,
 				player->sendCancelMessage(RETURNVALUE_NOTPOSSIBLE);
 				return;
 			}
-		} else { // horizontal
+		}
+		else { // horizontal
 			if (playerPos.y + 1 == mapToPos.y) {
 				player->sendCancelMessage(RETURNVALUE_NOTPOSSIBLE);
 				return;
@@ -1006,7 +1058,8 @@ void Game::playerMoveItem(Player* player, const Position& fromPos,
 			Position walkPos = mapToPos;
 			if (vertical) {
 				walkPos.x++;
-			} else {
+			}
+			else {
 				walkPos.y++;
 			}
 
@@ -1014,7 +1067,7 @@ void Game::playerMoveItem(Player* player, const Position& fromPos,
 			uint8_t itemStackPos = fromStackPos;
 
 			if (fromPos.x != 0xFFFF && Position::areInRange<1, 1>(mapFromPos, playerPos)
-			        && !Position::areInRange<1, 1, 0>(mapFromPos, walkPos)) {
+				&& !Position::areInRange<1, 1, 0>(mapFromPos, walkPos)) {
 				//need to pickup the item first
 				Item* moveItem = nullptr;
 
@@ -1031,12 +1084,13 @@ void Game::playerMoveItem(Player* player, const Position& fromPos,
 			std::vector<Direction> listDir;
 			if (player->getPathTo(walkPos, listDir, 0, 0, true, true)) {
 				g_dispatcher.addTask(createTask(std::bind(&Game::playerAutoWalk,
-				                                this, player->getID(), std::move(listDir))));
+					this, player->getID(), std::move(listDir))));
 
 				SchedulerTask* task = createSchedulerTask(RANGE_MOVE_ITEM_INTERVAL, std::bind(&Game::playerMoveItemByPlayerID, this,
-				                      player->getID(), itemPos, spriteId, itemStackPos, toPos, count));
+					player->getID(), itemPos, spriteId, itemStackPos, toPos, count));
 				player->setNextWalkActionTask(task);
-			} else {
+			}
+			else {
 				player->sendCancelMessage(RETURNVALUE_THEREISNOWAY);
 			}
 			return;
@@ -1050,7 +1104,7 @@ void Game::playerMoveItem(Player* player, const Position& fromPos,
 
 	int32_t throwRange = item->getThrowRange();
 	if ((Position::getDistanceX(playerPos, mapToPos) > throwRange) ||
-	        (Position::getDistanceY(playerPos, mapToPos) > throwRange)) {
+		(Position::getDistanceY(playerPos, mapToPos) > throwRange)) {
 		player->sendCancelMessage(RETURNVALUE_DESTINATIONOUTOFREACH);
 		return;
 	}
@@ -1064,7 +1118,8 @@ void Game::playerMoveItem(Player* player, const Position& fromPos,
 	if (toPos.x == 0xFFFF) {
 		if (toPos.y & 0x40) {
 			toIndex = toPos.z;
-		} else {
+		}
+		else {
 			toIndex = static_cast<uint8_t>(toPos.y);
 		}
 	}
@@ -1076,7 +1131,7 @@ void Game::playerMoveItem(Player* player, const Position& fromPos,
 }
 
 ReturnValue Game::internalMoveItem(Cylinder* fromCylinder, Cylinder* toCylinder, int32_t index,
-                                   Item* item, uint32_t count, Item** _moveItem, uint32_t flags /*= 0*/, Creature* actor/* = nullptr*/, Item* tradeItem/* = nullptr*/, const Position* fromPos /*= nullptr*/, const Position* toPos/*= nullptr*/)
+	Item* item, uint32_t count, Item** _moveItem, uint32_t flags /*= 0*/, Creature* actor/* = nullptr*/, Item* tradeItem/* = nullptr*/, const Position* fromPos /*= nullptr*/, const Position* toPos/*= nullptr*/)
 {
 	Player* actorPlayer = actor ? actor->getPlayer() : nullptr;
 	if (actorPlayer && fromPos && toPos) {
@@ -1170,7 +1225,8 @@ ReturnValue Game::internalMoveItem(Cylinder* fromCylinder, Cylinder* toCylinder,
 	uint32_t m;
 	if (item->isStackable()) {
 		m = std::min<uint32_t>(count, maxQueryCount);
-	} else {
+	}
+	else {
 		m = maxQueryCount;
 	}
 
@@ -1210,7 +1266,8 @@ ReturnValue Game::internalMoveItem(Cylinder* fromCylinder, Cylinder* toCylinder,
 			n = std::min<uint32_t>(100 - toItem->getItemCount(), m);
 			toCylinder->updateThing(toItem, toItem->getID(), toItem->getItemCount() + n);
 			updateItem = toItem;
-		} else {
+		}
+		else {
 			n = 0;
 		}
 
@@ -1218,7 +1275,8 @@ ReturnValue Game::internalMoveItem(Cylinder* fromCylinder, Cylinder* toCylinder,
 		if (newCount > 0) {
 			moveItem = item->clone();
 			moveItem->setItemCount(newCount);
-		} else {
+		}
+		else {
 			moveItem = nullptr;
 		}
 
@@ -1253,7 +1311,8 @@ ReturnValue Game::internalMoveItem(Cylinder* fromCylinder, Cylinder* toCylinder,
 	if (_moveItem) {
 		if (moveItem) {
 			*_moveItem = moveItem;
-		} else {
+		}
+		else {
 			*_moveItem = item;
 		}
 	}
@@ -1279,14 +1338,14 @@ ReturnValue Game::internalMoveItem(Cylinder* fromCylinder, Cylinder* toCylinder,
 }
 
 ReturnValue Game::internalAddItem(Cylinder* toCylinder, Item* item, int32_t index /*= INDEX_WHEREEVER*/,
-                                  uint32_t flags/* = 0*/, bool test/* = false*/)
+	uint32_t flags/* = 0*/, bool test/* = false*/)
 {
 	uint32_t remainderCount = 0;
 	return internalAddItem(toCylinder, item, index, flags, test, remainderCount);
 }
 
 ReturnValue Game::internalAddItem(Cylinder* toCylinder, Item* item, int32_t index,
-                                  uint32_t flags, bool test, uint32_t& remainderCount)
+	uint32_t flags, bool test, uint32_t& remainderCount)
 {
 	if (toCylinder == nullptr || item == nullptr) {
 		return RETURNVALUE_NOTPOSSIBLE;
@@ -1332,7 +1391,8 @@ ReturnValue Game::internalAddItem(Cylinder* toCylinder, Item* item, int32_t inde
 					ReleaseItem(remainderItem);
 					remainderCount = count;
 				}
-			} else {
+			}
+			else {
 				toCylinder->addThing(index, item);
 
 				int32_t itemIndex = toCylinder->getThingIndex(item);
@@ -1340,7 +1400,8 @@ ReturnValue Game::internalAddItem(Cylinder* toCylinder, Item* item, int32_t inde
 					toCylinder->postAddNotification(item, nullptr, itemIndex);
 				}
 			}
-		} else {
+		}
+		else {
 			//fully merged with toItem, item will be destroyed
 			item->onRemoved();
 			ReleaseItem(item);
@@ -1350,7 +1411,8 @@ ReturnValue Game::internalAddItem(Cylinder* toCylinder, Item* item, int32_t inde
 				toCylinder->postAddNotification(toItem, nullptr, itemIndex);
 			}
 		}
-	} else {
+	}
+	else {
 		toCylinder->addThing(index, item);
 
 		int32_t itemIndex = toCylinder->getThingIndex(item);
@@ -1437,7 +1499,7 @@ ReturnValue Game::internalPlayerAddItem(Player* player, Item* item, bool dropOnM
 }
 
 Item* Game::findItemOfType(Cylinder* cylinder, uint16_t itemId,
-                           bool depthSearch /*= true*/, int32_t subType /*= -1*/) const
+	bool depthSearch /*= true*/, int32_t subType /*= -1*/) const
 {
 	if (cylinder == nullptr) {
 		return nullptr;
@@ -1513,7 +1575,8 @@ bool Game::removeMoney(Cylinder* cylinder, uint64_t money, uint32_t flags /*= 0*
 		Container* container = item->getContainer();
 		if (container) {
 			containers.push_back(container);
-		} else {
+		}
+		else {
 			const uint32_t worth = item->getWorth();
 			if (worth != 0) {
 				moneyCount += worth;
@@ -1529,7 +1592,8 @@ bool Game::removeMoney(Cylinder* cylinder, uint64_t money, uint32_t flags /*= 0*
 			Container* tmpContainer = item->getContainer();
 			if (tmpContainer) {
 				containers.push_back(tmpContainer);
-			} else {
+			}
+			else {
 				const uint32_t worth = item->getWorth();
 				if (worth != 0) {
 					moneyCount += worth;
@@ -1548,14 +1612,16 @@ bool Game::removeMoney(Cylinder* cylinder, uint64_t money, uint32_t flags /*= 0*
 		if (moneyEntry.first < money) {
 			internalRemoveItem(item);
 			money -= moneyEntry.first;
-		} else if (moneyEntry.first > money) {
+		}
+		else if (moneyEntry.first > money) {
 			const uint32_t worth = moneyEntry.first / item->getItemCount();
 			const uint32_t removeCount = std::ceil(money / static_cast<double>(worth));
 
 			addMoney(cylinder, (worth * removeCount) - money, flags);
 			internalRemoveItem(item, removeCount);
 			break;
-		} else {
+		}
+		else {
 			internalRemoveItem(item);
 			break;
 		}
@@ -1655,7 +1721,8 @@ Item* Game::transformItem(Item* item, uint16_t newId, int32_t newCount /*= -1*/)
 			if (item->isStackable()) {
 				internalRemoveItem(item);
 				return nullptr;
-			} else {
+			}
+			else {
 				int32_t newItemId = newId;
 				if (curType.id == newType.id) {
 					newItemId = item->getDecayTo();
@@ -1664,7 +1731,8 @@ Item* Game::transformItem(Item* item, uint16_t newId, int32_t newCount /*= -1*/)
 				if (newItemId < 0) {
 					internalRemoveItem(item);
 					return nullptr;
-				} else if (newItemId != newId) {
+				}
+				else if (newItemId != newId) {
 					//Replacing the the old item with the new while maintaining the old position
 					Item* newItem = Item::CreateItem(newItemId, 1);
 					if (newItem == nullptr) {
@@ -1681,7 +1749,8 @@ Item* Game::transformItem(Item* item, uint16_t newId, int32_t newCount /*= -1*/)
 				}
 				return transformItem(item, newItemId);
 			}
-		} else {
+		}
+		else {
 			cylinder->postRemoveNotification(item, cylinder, itemIndex);
 			uint16_t itemId = item->getID();
 			int32_t count = item->getSubType();
@@ -1708,7 +1777,8 @@ Item* Game::transformItem(Item* item, uint16_t newId, int32_t newCount /*= -1*/)
 	Item* newItem;
 	if (newCount == -1) {
 		newItem = Item::CreateItem(newId);
-	} else {
+	}
+	else {
 		newItem = Item::CreateItem(newId, newCount);
 	}
 
@@ -1738,7 +1808,8 @@ ReturnValue Game::internalTeleport(Thing* thing, const Position& newPos, bool pu
 {
 	if (newPos == thing->getPosition()) {
 		return RETURNVALUE_NOERROR;
-	} else if (thing->isRemoved()) {
+	}
+	else if (thing->isRemoved()) {
 		return RETURNVALUE_NOTPOSSIBLE;
 	}
 
@@ -1755,7 +1826,8 @@ ReturnValue Game::internalTeleport(Thing* thing, const Position& newPos, bool pu
 
 		map.moveCreature(*creature, *toTile, !pushMove);
 		return RETURNVALUE_NOERROR;
-	} else if (Item* item = thing->getItem()) {
+	}
+	else if (Item* item = thing->getItem()) {
 		return internalMoveItem(item->getParent(), toTile, INDEX_WHEREEVER, item, item->getItemCount(), nullptr, flags);
 	}
 	return RETURNVALUE_NOTPOSSIBLE;
@@ -1780,19 +1852,26 @@ slots_t getSlotType(const ItemType& it)
 
 		if (slotPosition & SLOTP_HEAD) {
 			slot = CONST_SLOT_HEAD;
-		} else if (slotPosition & SLOTP_NECKLACE) {
+		}
+		else if (slotPosition & SLOTP_NECKLACE) {
 			slot = CONST_SLOT_NECKLACE;
-		} else if (slotPosition & SLOTP_ARMOR) {
+		}
+		else if (slotPosition & SLOTP_ARMOR) {
 			slot = CONST_SLOT_ARMOR;
-		} else if (slotPosition & SLOTP_LEGS) {
+		}
+		else if (slotPosition & SLOTP_LEGS) {
 			slot = CONST_SLOT_LEGS;
-		} else if (slotPosition & SLOTP_FEET) {
+		}
+		else if (slotPosition & SLOTP_FEET) {
 			slot = CONST_SLOT_FEET;
-		} else if (slotPosition & SLOTP_RING) {
+		}
+		else if (slotPosition & SLOTP_RING) {
 			slot = CONST_SLOT_RING;
-		} else if (slotPosition & SLOTP_AMMO) {
+		}
+		else if (slotPosition & SLOTP_AMMO) {
 			slot = CONST_SLOT_AMMO;
-		} else if (slotPosition & SLOTP_TWO_HAND || slotPosition & SLOTP_LEFT) {
+		}
+		else if (slotPosition & SLOTP_TWO_HAND || slotPosition & SLOTP_LEFT) {
 			slot = CONST_SLOT_LEFT;
 		}
 	}
@@ -1825,7 +1904,8 @@ void Game::playerEquipItem(uint32_t playerId, uint16_t spriteId)
 	Item* equipItem = searchForItem(backpack, it.id);
 	if (slotItem && slotItem->getID() == it.id && (!it.stackable || slotItem->getItemCount() == 100 || !equipItem)) {
 		internalMoveItem(slotItem->getParent(), player, CONST_SLOT_WHEREEVER, slotItem, slotItem->getItemCount(), nullptr);
-	} else if (equipItem) {
+	}
+	else if (equipItem) {
 		internalMoveItem(equipItem->getParent(), player, slot, equipItem, equipItem->getItemCount(), nullptr);
 	}
 }
@@ -1952,7 +2032,8 @@ void Game::playerOpenChannel(uint32_t playerId, uint16_t channelId)
 	const UsersMap* users;
 	if (!channel->isPublicChannel()) {
 		users = &channel->getUsers();
-	} else {
+	}
+	else {
 		users = nullptr;
 	}
 
@@ -2048,7 +2129,7 @@ void Game::playerStopAutoWalk(uint32_t playerId)
 }
 
 void Game::playerUseItemEx(uint32_t playerId, const Position& fromPos, uint8_t fromStackPos, uint16_t fromSpriteId,
-                           const Position& toPos, uint8_t toStackPos, uint16_t toSpriteId)
+	const Position& toPos, uint8_t toStackPos, uint16_t toSpriteId)
 {
 	Player* player = getPlayerByID(playerId);
 	if (!player) {
@@ -2087,7 +2168,7 @@ void Game::playerUseItemEx(uint32_t playerId, const Position& fromPos, uint8_t f
 			uint8_t itemStackPos = fromStackPos;
 
 			if (fromPos.x != 0xFFFF && toPos.x != 0xFFFF && Position::areInRange<1, 1, 0>(fromPos, player->getPosition()) &&
-			        !Position::areInRange<1, 1, 0>(fromPos, toPos)) {
+				!Position::areInRange<1, 1, 0>(fromPos, toPos)) {
 				Item* moveItem = nullptr;
 
 				ret = internalMoveItem(item->getParent(), player, INDEX_WHEREEVER, item, item->getItemCount(), &moveItem, 0, player, nullptr, &fromPos, &toPos);
@@ -2105,9 +2186,10 @@ void Game::playerUseItemEx(uint32_t playerId, const Position& fromPos, uint8_t f
 				g_dispatcher.addTask(createTask(std::bind(&Game::playerAutoWalk, this, player->getID(), std::move(listDir))));
 
 				SchedulerTask* task = createSchedulerTask(RANGE_USE_ITEM_EX_INTERVAL, std::bind(&Game::playerUseItemEx, this,
-				                      playerId, itemPos, itemStackPos, fromSpriteId, toPos, toStackPos, toSpriteId));
+					playerId, itemPos, itemStackPos, fromSpriteId, toPos, toStackPos, toSpriteId));
 				player->setNextWalkActionTask(task);
-			} else {
+			}
+			else {
 				player->sendCancelMessage(RETURNVALUE_THEREISNOWAY);
 			}
 			return;
@@ -2120,7 +2202,7 @@ void Game::playerUseItemEx(uint32_t playerId, const Position& fromPos, uint8_t f
 	if (!player->canDoAction()) {
 		uint32_t delay = player->getNextActionTime();
 		SchedulerTask* task = createSchedulerTask(delay, std::bind(&Game::playerUseItemEx, this,
-		                      playerId, fromPos, fromStackPos, fromSpriteId, toPos, toStackPos, toSpriteId));
+			playerId, fromPos, fromStackPos, fromSpriteId, toPos, toStackPos, toSpriteId));
 		player->setNextActionTask(task);
 		return;
 	}
@@ -2132,7 +2214,7 @@ void Game::playerUseItemEx(uint32_t playerId, const Position& fromPos, uint8_t f
 }
 
 void Game::playerUseItem(uint32_t playerId, const Position& pos, uint8_t stackPos,
-                         uint8_t index, uint16_t spriteId)
+	uint8_t index, uint16_t spriteId)
 {
 	Player* player = getPlayerByID(playerId);
 	if (!player) {
@@ -2162,10 +2244,10 @@ void Game::playerUseItem(uint32_t playerId, const Position& pos, uint8_t stackPo
 			std::vector<Direction> listDir;
 			if (player->getPathTo(pos, listDir, 0, 1, true, true)) {
 				g_dispatcher.addTask(createTask(std::bind(&Game::playerAutoWalk,
-				                                this, player->getID(), std::move(listDir))));
+					this, player->getID(), std::move(listDir))));
 
 				SchedulerTask* task = createSchedulerTask(RANGE_USE_ITEM_INTERVAL, std::bind(&Game::playerUseItem, this,
-				                      playerId, pos, stackPos, index, spriteId));
+					playerId, pos, stackPos, index, spriteId));
 				player->setNextWalkActionTask(task);
 				return;
 			}
@@ -2180,7 +2262,7 @@ void Game::playerUseItem(uint32_t playerId, const Position& pos, uint8_t stackPo
 	if (!player->canDoAction()) {
 		uint32_t delay = player->getNextActionTime();
 		SchedulerTask* task = createSchedulerTask(delay, std::bind(&Game::playerUseItem, this,
-		                      playerId, pos, stackPos, index, spriteId));
+			playerId, pos, stackPos, index, spriteId));
 		player->setNextActionTask(task);
 		return;
 	}
@@ -2257,12 +2339,13 @@ void Game::playerUseWithCreature(uint32_t playerId, const Position& fromPos, uin
 			std::vector<Direction> listDir;
 			if (player->getPathTo(walkToPos, listDir, 0, 1, true, true)) {
 				g_dispatcher.addTask(createTask(std::bind(&Game::playerAutoWalk,
-				                                this, player->getID(), std::move(listDir))));
+					this, player->getID(), std::move(listDir))));
 
 				SchedulerTask* task = createSchedulerTask(RANGE_USE_WITH_CREATURE_INTERVAL, std::bind(&Game::playerUseWithCreature, this,
-				                      playerId, itemPos, itemStackPos, creatureId, spriteId));
+					playerId, itemPos, itemStackPos, creatureId, spriteId));
 				player->setNextWalkActionTask(task);
-			} else {
+			}
+			else {
 				player->sendCancelMessage(RETURNVALUE_THEREISNOWAY);
 			}
 			return;
@@ -2275,7 +2358,7 @@ void Game::playerUseWithCreature(uint32_t playerId, const Position& fromPos, uin
 	if (!player->canDoAction()) {
 		uint32_t delay = player->getNextActionTime();
 		SchedulerTask* task = createSchedulerTask(delay, std::bind(&Game::playerUseWithCreature, this,
-		                      playerId, fromPos, fromStackPos, creatureId, spriteId));
+			playerId, fromPos, fromStackPos, creatureId, spriteId));
 		player->setNextActionTask(task);
 		return;
 	}
@@ -2376,12 +2459,13 @@ void Game::playerRotateItem(uint32_t playerId, const Position& pos, uint8_t stac
 		std::vector<Direction> listDir;
 		if (player->getPathTo(pos, listDir, 0, 1, true, true)) {
 			g_dispatcher.addTask(createTask(std::bind(&Game::playerAutoWalk,
-			                                this, player->getID(), std::move(listDir))));
+				this, player->getID(), std::move(listDir))));
 
 			SchedulerTask* task = createSchedulerTask(RANGE_ROTATE_ITEM_INTERVAL, std::bind(&Game::playerRotateItem, this,
-			                      playerId, pos, stackPos, spriteId));
+				playerId, pos, stackPos, spriteId));
 			player->setNextWalkActionTask(task);
-		} else {
+		}
+		else {
 			player->sendCancelMessage(RETURNVALUE_THEREISNOWAY);
 		}
 		return;
@@ -2439,7 +2523,8 @@ void Game::playerWriteItem(uint32_t playerId, uint32_t windowTextId, const std::
 			writeItem->setWriter(player->getName());
 			writeItem->setDate(time(nullptr));
 		}
-	} else {
+	}
+	else {
 		writeItem->resetText();
 		writeItem->resetWriter();
 		writeItem->resetDate();
@@ -2470,12 +2555,13 @@ void Game::playerBrowseField(uint32_t playerId, const Position& pos)
 		std::vector<Direction> listDir;
 		if (player->getPathTo(pos, listDir, 0, 1, true, true)) {
 			g_dispatcher.addTask(createTask(std::bind(&Game::playerAutoWalk,
-			                                this, player->getID(), std::move(listDir))));
+				this, player->getID(), std::move(listDir))));
 			SchedulerTask* task = createSchedulerTask(RANGE_BROWSE_FIELD_INTERVAL, std::bind(
-			                          &Game::playerBrowseField, this, playerId, pos
-			                      ));
+				&Game::playerBrowseField, this, playerId, pos
+			));
 			player->setNextWalkActionTask(task);
-		} else {
+		}
+		else {
 			player->sendCancelMessage(RETURNVALUE_THEREISNOWAY);
 		}
 		return;
@@ -2498,7 +2584,8 @@ void Game::playerBrowseField(uint32_t playerId, const Position& pos)
 		container->incrementReferenceCounter();
 		browseFields[tile] = container;
 		g_scheduler.addEvent(createSchedulerTask(30000, std::bind(&Game::decreaseBrowseFieldRef, this, tile->getPosition())));
-	} else {
+	}
+	else {
 		container = it->second;
 	}
 
@@ -2507,7 +2594,8 @@ void Game::playerBrowseField(uint32_t playerId, const Position& pos)
 	if (openContainer) {
 		player->onCloseContainer(openContainer);
 		player->closeContainer(dummyContainerId);
-	} else {
+	}
+	else {
 		player->addContainer(dummyContainerId, container);
 		player->sendContainer(dummyContainerId, container, false, 0);
 	}
@@ -2578,7 +2666,8 @@ void Game::playerWrapItem(uint32_t playerId, const Position& position, uint8_t s
 			SchedulerTask* task = createSchedulerTask(RANGE_WRAP_ITEM_INTERVAL, std::bind(&Game::playerWrapItem, this,
 				playerId, position, stackPos, spriteId));
 			player->setNextWalkActionTask(task);
-		} else {
+		}
+		else {
 			player->sendCancelMessage(RETURNVALUE_THEREISNOWAY);
 		}
 		return;
@@ -2588,7 +2677,7 @@ void Game::playerWrapItem(uint32_t playerId, const Position& position, uint8_t s
 }
 
 void Game::playerRequestTrade(uint32_t playerId, const Position& pos, uint8_t stackPos,
-                              uint32_t tradePlayerId, uint16_t spriteId)
+	uint32_t tradePlayerId, uint16_t spriteId)
 {
 	Player* player = getPlayerByID(playerId);
 	if (!player) {
@@ -2644,12 +2733,13 @@ void Game::playerRequestTrade(uint32_t playerId, const Position& pos, uint8_t st
 		std::vector<Direction> listDir;
 		if (player->getPathTo(pos, listDir, 0, 1, true, true)) {
 			g_dispatcher.addTask(createTask(std::bind(&Game::playerAutoWalk,
-			                                this, player->getID(), std::move(listDir))));
+				this, player->getID(), std::move(listDir))));
 
 			SchedulerTask* task = createSchedulerTask(RANGE_REQUEST_TRADE_INTERVAL, std::bind(&Game::playerRequestTrade, this,
-			                      playerId, pos, stackPos, tradePlayerId, spriteId));
+				playerId, pos, stackPos, tradePlayerId, spriteId));
 			player->setNextWalkActionTask(task);
-		} else {
+		}
+		else {
 			player->sendCancelMessage(RETURNVALUE_THEREISNOWAY);
 		}
 		return;
@@ -2675,7 +2765,8 @@ void Game::playerRequestTrade(uint32_t playerId, const Position& pos, uint8_t st
 				return;
 			}
 		}
-	} else {
+	}
+	else {
 		for (const auto& it : tradeItems) {
 			Item* item = it.first;
 			if (tradeItem == item) {
@@ -2709,7 +2800,8 @@ bool Game::internalStartTrade(Player* player, Player* tradePartner, Item* tradeI
 	if (player->tradeState != TRADE_NONE && !(player->tradeState == TRADE_ACKNOWLEDGE && player->tradePartner == tradePartner)) {
 		player->sendCancelMessage(RETURNVALUE_YOUAREALREADYTRADING);
 		return false;
-	} else if (tradePartner->tradeState != TRADE_NONE && tradePartner->tradePartner != player) {
+	}
+	else if (tradePartner->tradeState != TRADE_NONE && tradePartner->tradePartner != player) {
 		player->sendCancelMessage(RETURNVALUE_THISPLAYERISALREADYTRADING);
 		return false;
 	}
@@ -2726,7 +2818,8 @@ bool Game::internalStartTrade(Player* player, Player* tradePartner, Item* tradeI
 		tradePartner->sendTextMessage(MESSAGE_EVENT_ADVANCE, fmt::format("{:s} wants to trade with you.", player->getName()));
 		tradePartner->tradeState = TRADE_ACKNOWLEDGE;
 		tradePartner->tradePartner = player;
-	} else {
+	}
+	else {
 		Item* counterOfferItem = tradePartner->tradeItem;
 		player->sendTradeItemRequest(tradePartner->getName(), counterOfferItem, false);
 		tradePartner->sendTradeItemRequest(player->getName(), tradeItem, false);
@@ -2802,7 +2895,7 @@ void Game::playerAcceptTrade(uint32_t playerId)
 		if (player->getInventoryItem(CONST_SLOT_BACKPACK) == playerTradeItem && tradePartner->getInventoryItem(CONST_SLOT_BACKPACK) == partnerTradeItem) {
 			playerRet = RETURNVALUE_NOTENOUGHROOM;
 		}
-		
+
 		if (tradePartnerRet == RETURNVALUE_NOERROR && playerRet == RETURNVALUE_NOERROR) {
 			tradePartnerRet = internalAddItem(tradePartner, playerTradeItem, INDEX_WHEREEVER, 0, true);
 			playerRet = internalAddItem(player, partnerTradeItem, INDEX_WHEREEVER, 0, true);
@@ -2856,7 +2949,8 @@ std::string Game::getTradeErrorDescription(ReturnValue ret, Item* item)
 	if (item) {
 		if (ret == RETURNVALUE_NOTENOUGHCAPACITY) {
 			return fmt::format("You do not have enough capacity to carry {:s}.\n {:s}", item->isStackable() && item->getItemCount() > 1 ? "these objects" : "this object", item->getWeightDescription());
-		} else if (ret == RETURNVALUE_NOTENOUGHROOM || ret == RETURNVALUE_CONTAINERNOTENOUGHROOM) {
+		}
+		else if (ret == RETURNVALUE_NOTENOUGHROOM || ret == RETURNVALUE_CONTAINERNOTENOUGHROOM) {
 			return fmt::format("You do not have enough room to carry {:s}.", item->isStackable() && item->getItemCount() > 1 ? "these objects" : "this object");
 		}
 	}
@@ -2878,7 +2972,8 @@ void Game::playerLookInTrade(uint32_t playerId, bool lookAtCounterOffer, uint8_t
 	Item* tradeItem;
 	if (lookAtCounterOffer) {
 		tradeItem = tradePartner->getTradeItem();
-	} else {
+	}
+	else {
 		tradeItem = player->getTradeItem();
 	}
 
@@ -2890,7 +2985,7 @@ void Game::playerLookInTrade(uint32_t playerId, bool lookAtCounterOffer, uint8_t
 	const Position& tradeItemPosition = tradeItem->getPosition();
 
 	int32_t lookDistance = std::max<int32_t>(Position::getDistanceX(playerPosition, tradeItemPosition),
-	                                         Position::getDistanceY(playerPosition, tradeItemPosition));
+		Position::getDistanceY(playerPosition, tradeItemPosition));
 	if (index == 0) {
 		g_events->eventPlayerOnLookInTrade(player, tradePartner, tradeItem, lookDistance);
 		return;
@@ -2901,7 +2996,7 @@ void Game::playerLookInTrade(uint32_t playerId, bool lookAtCounterOffer, uint8_t
 		return;
 	}
 
-	std::vector<const Container*> containers {tradeContainer};
+	std::vector<const Container*> containers{ tradeContainer };
 	size_t i = 0;
 	while (i < containers.size()) {
 		const Container* container = containers[i++];
@@ -2978,7 +3073,7 @@ void Game::internalCloseTrade(Player* player, bool sendCancel/* = true*/)
 }
 
 void Game::playerPurchaseItem(uint32_t playerId, uint16_t spriteId, uint8_t count, uint8_t amount,
-                              bool ignoreCap/* = false*/, bool inBackpacks/* = false*/)
+	bool ignoreCap/* = false*/, bool inBackpacks/* = false*/)
 {
 	if (amount == 0 || amount > 100) {
 		return;
@@ -3004,7 +3099,8 @@ void Game::playerPurchaseItem(uint32_t playerId, uint16_t spriteId, uint8_t coun
 	uint8_t subType;
 	if (it.isSplash() || it.isFluidContainer()) {
 		subType = clientFluidToServer(count);
-	} else {
+	}
+	else {
 		subType = count;
 	}
 
@@ -3041,7 +3137,8 @@ void Game::playerSellItem(uint32_t playerId, uint16_t spriteId, uint8_t count, u
 	uint8_t subType;
 	if (it.isSplash() || it.isFluidContainer()) {
 		subType = clientFluidToServer(count);
-	} else {
+	}
+	else {
 		subType = count;
 	}
 
@@ -3080,7 +3177,8 @@ void Game::playerLookInShop(uint32_t playerId, uint16_t spriteId, uint8_t count)
 	int32_t subType;
 	if (it.isFluidContainer() || it.isSplash()) {
 		subType = clientFluidToServer(count);
-	} else {
+	}
+	else {
 		subType = count;
 	}
 
@@ -3119,7 +3217,8 @@ void Game::playerLookAt(uint32_t playerId, const Position& pos, uint8_t stackPos
 		if (playerPos.z != thingPos.z) {
 			lookDistance += 15;
 		}
-	} else {
+	}
+	else {
 		lookDistance = -1;
 	}
 
@@ -3154,7 +3253,8 @@ void Game::playerLookInBattleList(uint32_t playerId, uint32_t creatureId)
 		if (playerPos.z != creaturePos.z) {
 			lookDistance += 15;
 		}
-	} else {
+	}
+	else {
 		lookDistance = -1;
 	}
 
@@ -3256,7 +3356,8 @@ void Game::playerRequestAddVip(uint32_t playerId, const std::string& name)
 		}
 
 		player->addVIP(guid, formattedName, VIPSTATUS_OFFLINE);
-	} else {
+	}
+	else {
 		if (vipPlayer->hasFlag(PlayerFlag_SpecialVIP) && !player->hasFlag(PlayerFlag_SpecialVIP)) {
 			player->sendTextMessage(MESSAGE_STATUS_SMALL, "You can not add this player.");
 			return;
@@ -3264,7 +3365,8 @@ void Game::playerRequestAddVip(uint32_t playerId, const std::string& name)
 
 		if (!vipPlayer->isInGhostMode() || player->canSeeGhostMode(vipPlayer)) {
 			player->addVIP(vipPlayer->getGUID(), vipPlayer->getName(), VIPSTATUS_ONLINE);
-		} else {
+		}
+		else {
 			player->addVIP(vipPlayer->getGUID(), vipPlayer->getName(), VIPSTATUS_OFFLINE);
 		}
 	}
@@ -3362,11 +3464,13 @@ void Game::playerChangeOutfit(uint32_t playerId, Outfit_t outfit)
 			}
 
 			player->setCurrentMount(mount->id);
-		} else {
+		}
+		else {
 			player->setCurrentMount(mount->id);
 			outfit.lookMount = 0;
 		}
-	} else if (player->isMounted()) {
+	}
+	else if (player->isMounted()) {
 		player->dismount();
 	}
 
@@ -3407,7 +3511,7 @@ void Game::playerShowQuestLine(uint32_t playerId, uint16_t questId)
 }
 
 void Game::playerSay(uint32_t playerId, uint16_t channelId, SpeakClasses type,
-                     const std::string& receiver, const std::string& text)
+	const std::string& receiver, const std::string& text)
 {
 	Player* player = getPlayerByID(playerId);
 	if (!player) {
@@ -3436,43 +3540,43 @@ void Game::playerSay(uint32_t playerId, uint16_t channelId, SpeakClasses type,
 	}
 
 	switch (type) {
-		case TALKTYPE_SAY:
-			internalCreatureSay(player, TALKTYPE_SAY, text, false);
-			break;
+	case TALKTYPE_SAY:
+		internalCreatureSay(player, TALKTYPE_SAY, text, false);
+		break;
 
-		case TALKTYPE_WHISPER:
-			playerWhisper(player, text);
-			break;
+	case TALKTYPE_WHISPER:
+		playerWhisper(player, text);
+		break;
 
-		case TALKTYPE_YELL:
-			playerYell(player, text);
-			break;
+	case TALKTYPE_YELL:
+		playerYell(player, text);
+		break;
 
 		//case TALKTYPE_PRIVATE_TO:
 		//case TALKTYPE_PRIVATE_RED_TO:
-		case TALKTYPE_PRIVATE:
-		case TALKTYPE_PRIVATE_RED:
-			playerSpeakTo(player, type, receiver, text);
-			break;
+	case TALKTYPE_PRIVATE:
+	case TALKTYPE_PRIVATE_RED:
+		playerSpeakTo(player, type, receiver, text);
+		break;
 
-		case TALKTYPE_CHANNEL_O:
-		case TALKTYPE_CHANNEL_Y:
-		case TALKTYPE_CHANNEL_R1:
-		case TALKTYPE_CHANNEL_R2:
-			g_chat->talkToChannel(*player, type, text, channelId);
-			break;
+	case TALKTYPE_CHANNEL_O:
+	case TALKTYPE_CHANNEL_Y:
+	case TALKTYPE_CHANNEL_R1:
+	case TALKTYPE_CHANNEL_R2:
+		g_chat->talkToChannel(*player, type, text, channelId);
+		break;
 
 		/*case TALKTYPE_PRIVATE_PN:
 			playerSpeakToNpc(player, text);
 			break;
 			*/
 
-		case TALKTYPE_BROADCAST:
-			playerBroadcastMessage(player, text);
-			break;
+	case TALKTYPE_BROADCAST:
+		playerBroadcastMessage(player, text);
+		break;
 
-		default:
-			break;
+	default:
+		break;
 	}
 }
 
@@ -3489,11 +3593,13 @@ bool Game::playerSaySpell(Player* player, SpeakClasses type, const std::string& 
 	if (result == TALKACTION_BREAK) {
 		if (!g_config.getBoolean(ConfigManager::EMOTE_SPELLS)) {
 			return internalCreatureSay(player, TALKTYPE_SAY, words, false);
-		} else {
+		}
+		else {
 			return internalCreatureSay(player, TALKTYPE_MONSTER_SAY, words, false);
 		}
 
-	} else if (result == TALKACTION_FAILED) {
+	}
+	else if (result == TALKACTION_FAILED) {
 		return true;
 	}
 
@@ -3504,15 +3610,16 @@ void Game::playerWhisper(Player* player, const std::string& text)
 {
 	SpectatorVec spectators;
 	map.getSpectators(spectators, player->getPosition(), false, false,
-	              Map::maxClientViewportX, Map::maxClientViewportX,
-	              Map::maxClientViewportY, Map::maxClientViewportY);
+		Map::maxClientViewportX, Map::maxClientViewportX,
+		Map::maxClientViewportY, Map::maxClientViewportY);
 
 	//send to client
 	for (Creature* spectator : spectators) {
 		if (Player* spectatorPlayer = spectator->getPlayer()) {
 			if (!Position::areInRange<1, 1>(player->getPosition(), spectatorPlayer->getPosition())) {
 				spectatorPlayer->sendCreatureSay(player, TALKTYPE_WHISPER, "pspsps");
-			} else {
+			}
+			else {
 				spectatorPlayer->sendCreatureSay(player, TALKTYPE_WHISPER, text);
 			}
 		}
@@ -3539,7 +3646,8 @@ bool Game::playerYell(Player* player, const std::string& text)
 					player->sendTextMessage(MESSAGE_STATUS_SMALL, fmt::format("You may not yell unless you have reached level {:d} or have a premium account.", minimumLevel));
 					return false;
 				}
-			} else {
+			}
+			else {
 				player->sendTextMessage(MESSAGE_STATUS_SMALL, fmt::format("You may not yell unless you have reached level {:d}.", minimumLevel));
 				return false;
 			}
@@ -3554,7 +3662,7 @@ bool Game::playerYell(Player* player, const std::string& text)
 }
 
 bool Game::playerSpeakTo(Player* player, SpeakClasses type, const std::string& receiver,
-                         const std::string& text)
+	const std::string& text)
 {
 	Player* toPlayer = getPlayerByName(receiver);
 	if (!toPlayer) {
@@ -3570,7 +3678,8 @@ bool Game::playerSpeakTo(Player* player, SpeakClasses type, const std::string& r
 
 	if (type == TALKTYPE_PRIVATE_RED && (player->hasFlag(PlayerFlag_CanTalkRedPrivate) || player->getAccountType() >= ACCOUNT_TYPE_GAMEMASTER)) {
 		type = TALKTYPE_PRIVATE_RED;
-	} else {
+	}
+	else {
 		type = TALKTYPE_PRIVATE;
 	}
 
@@ -3582,7 +3691,8 @@ bool Game::playerSpeakTo(Player* player, SpeakClasses type, const std::string& r
 					player->sendTextMessage(MESSAGE_STATUS_SMALL, fmt::format("You may not send private messages unless you have reached level {:d} or have a premium account.", minimumLevel));
 					return false;
 				}
-			} else {
+			}
+			else {
 				player->sendTextMessage(MESSAGE_STATUS_SMALL, fmt::format("You may not send private messages unless you have reached level {:d}.", minimumLevel));
 				return false;
 			}
@@ -3594,7 +3704,8 @@ bool Game::playerSpeakTo(Player* player, SpeakClasses type, const std::string& r
 
 	if (toPlayer->isInGhostMode() && !player->canSeeGhostMode(toPlayer)) {
 		player->sendTextMessage(MESSAGE_STATUS_SMALL, "A player with this name is not online.");
-	} else {
+	}
+	else {
 		player->sendTextMessage(MESSAGE_STATUS_SMALL, fmt::format("Message sent to {:s}.", toPlayer->getName()));
 	}
 	return true;
@@ -3613,7 +3724,7 @@ void Game::playerSpeakToNpc(Player* player, const std::string& text)
 
 //--
 bool Game::canThrowObjectTo(const Position& fromPos, const Position& toPos, bool checkLineOfSight /*= true*/, bool sameFloor /*= false*/,
-                            int32_t rangex /*= Map::maxClientViewportX*/, int32_t rangey /*= Map::maxClientViewportY*/) const
+	int32_t rangex /*= Map::maxClientViewportX*/, int32_t rangey /*= Map::maxClientViewportY*/) const
 {
 	return map.canThrowObjectTo(fromPos, toPos, checkLineOfSight, sameFloor, rangex, rangey);
 }
@@ -3641,7 +3752,7 @@ bool Game::internalCreatureTurn(Creature* creature, Direction dir)
 }
 
 bool Game::internalCreatureSay(Creature* creature, SpeakClasses type, const std::string& text,
-                               bool ghostMode, SpectatorVec* spectatorsPtr/* = nullptr*/, const Position* pos/* = nullptr*/)
+	bool ghostMode, SpectatorVec* spectatorsPtr/* = nullptr*/, const Position* pos/* = nullptr*/)
 {
 	if (text.empty()) {
 		return false;
@@ -3660,14 +3771,16 @@ bool Game::internalCreatureSay(Creature* creature, SpeakClasses type, const std:
 		// the temporary when it's not used).
 		if (type != TALKTYPE_YELL && type != TALKTYPE_MONSTER_YELL) {
 			map.getSpectators(spectators, *pos, false, false,
-			              Map::maxClientViewportX, Map::maxClientViewportX,
-			              Map::maxClientViewportY, Map::maxClientViewportY);
-		} else {
-			map.getSpectators(spectators, *pos, true, false,
-						(Map::maxClientViewportX * 2) + 2, (Map::maxClientViewportX * 2) + 2,
-						(Map::maxClientViewportY * 2) + 2, (Map::maxClientViewportY * 2) + 2);
+				Map::maxClientViewportX, Map::maxClientViewportX,
+				Map::maxClientViewportY, Map::maxClientViewportY);
 		}
-	} else {
+		else {
+			map.getSpectators(spectators, *pos, true, false,
+				(Map::maxClientViewportX * 2) + 2, (Map::maxClientViewportX * 2) + 2,
+				(Map::maxClientViewportY * 2) + 2, (Map::maxClientViewportY * 2) + 2);
+		}
+	}
+	else {
 		spectators = (*spectatorsPtr);
 	}
 
@@ -3751,7 +3864,8 @@ void Game::checkCreatures(size_t index)
 				creature->executeConditions(EVENT_CREATURE_THINK_INTERVAL);
 			}
 			++it;
-		} else {
+		}
+		else {
 			creature->inCheckCreaturesVector = false;
 			it = checkCreatureList.erase(it);
 			ReleaseCreature(creature);
@@ -3833,38 +3947,40 @@ bool Game::combatBlockHit(CombatDamage& damage, Creature* attacker, Creature* ta
 	static const auto sendBlockEffect = [this](BlockType_t blockType, CombatType_t combatType, const Position& targetPos) {
 		if (blockType == BLOCK_DEFENSE) {
 			addMagicEffect(targetPos, CONST_ME_POFF);
-		} else if (blockType == BLOCK_ARMOR) {
+		}
+		else if (blockType == BLOCK_ARMOR) {
 			addMagicEffect(targetPos, CONST_ME_BLOCKHIT);
-		} else if (blockType == BLOCK_IMMUNITY) {
+		}
+		else if (blockType == BLOCK_IMMUNITY) {
 			uint8_t hitEffect = 0;
 			switch (combatType) {
-				case COMBAT_UNDEFINEDDAMAGE: {
-					return;
-				}
-				case COMBAT_ENERGYDAMAGE:
-				case COMBAT_FIREDAMAGE:
-				case COMBAT_PHYSICALDAMAGE:
-				case COMBAT_ICEDAMAGE:
-				case COMBAT_DEATHDAMAGE: {
-					hitEffect = CONST_ME_BLOCKHIT;
-					break;
-				}
-				case COMBAT_EARTHDAMAGE: {
-					hitEffect = CONST_ME_GREEN_RINGS;
-					break;
-				}
-				case COMBAT_HOLYDAMAGE: {
-					hitEffect = CONST_ME_HOLYDAMAGE;
-					break;
-				}
-				default: {
-					hitEffect = CONST_ME_POFF;
-					break;
-				}
+			case COMBAT_UNDEFINEDDAMAGE: {
+				return;
+			}
+			case COMBAT_ENERGYDAMAGE:
+			case COMBAT_FIREDAMAGE:
+			case COMBAT_PHYSICALDAMAGE:
+			case COMBAT_ICEDAMAGE:
+			case COMBAT_DEATHDAMAGE: {
+				hitEffect = CONST_ME_BLOCKHIT;
+				break;
+			}
+			case COMBAT_EARTHDAMAGE: {
+				hitEffect = CONST_ME_GREEN_RINGS;
+				break;
+			}
+			case COMBAT_HOLYDAMAGE: {
+				hitEffect = CONST_ME_HOLYDAMAGE;
+				break;
+			}
+			default: {
+				hitEffect = CONST_ME_POFF;
+				break;
+			}
 			}
 			addMagicEffect(targetPos, hitEffect);
 		}
-	};
+		};
 
 	BlockType_t primaryBlockType, secondaryBlockType;
 	if (damage.primary.type != COMBAT_NONE) {
@@ -3873,7 +3989,8 @@ bool Game::combatBlockHit(CombatDamage& damage, Creature* attacker, Creature* ta
 
 		damage.primary.value = -damage.primary.value;
 		sendBlockEffect(primaryBlockType, damage.primary.type, target->getPosition());
-	} else {
+	}
+	else {
 		primaryBlockType = BLOCK_NONE;
 	}
 
@@ -3882,7 +3999,8 @@ bool Game::combatBlockHit(CombatDamage& damage, Creature* attacker, Creature* ta
 		secondaryBlockType = target->blockHit(attacker, damage.secondary.type, damage.secondary.value, false, false, field, ignoreResistances);
 		damage.secondary.value = -damage.secondary.value;
 		sendBlockEffect(secondaryBlockType, damage.secondary.type, target->getPosition());
-	} else {
+	}
+	else {
 		secondaryBlockType = BLOCK_NONE;
 	}
 
@@ -3894,96 +4012,96 @@ bool Game::combatBlockHit(CombatDamage& damage, Creature* attacker, Creature* ta
 void Game::combatGetTypeInfo(CombatType_t combatType, Creature* target, TextColor_t& color, uint8_t& effect)
 {
 	switch (combatType) {
-		case COMBAT_PHYSICALDAMAGE: {
-			Item* splash = nullptr;
-			switch (target->getRace()) {
-				case RACE_VENOM:
-					color = TEXTCOLOR_LIGHTGREEN;
-					effect = CONST_ME_HITBYPOISON;
-					splash = Item::CreateItem(ITEM_SMALLSPLASH, FLUID_SLIME);
-					break;
-				case RACE_BLOOD:
-					color = TEXTCOLOR_RED;
-					effect = CONST_ME_DRAWBLOOD;
-					if (const Tile* tile = target->getTile()) {
-						if (!tile->hasFlag(TILESTATE_PROTECTIONZONE)) {
-							splash = Item::CreateItem(ITEM_SMALLSPLASH, FLUID_BLOOD);
-						}
-					}
-					break;
-				case RACE_UNDEAD:
-					color = TEXTCOLOR_LIGHTGREY;
-					effect = CONST_ME_HITAREA;
-					break;
-				case RACE_FIRE:
-					color = TEXTCOLOR_RED;
-					effect = CONST_ME_DRAWBLOOD;
-					break;
-				case RACE_ENERGY:
-					color = TEXTCOLOR_ELECTRICPURPLE;
-					effect = CONST_ME_ENERGYHIT;
-					break;
-				default:
-					color = TEXTCOLOR_NONE;
-					effect = CONST_ME_NONE;
-					break;
-			}
-
-			if (splash) {
-				internalAddItem(target->getTile(), splash, INDEX_WHEREEVER, FLAG_NOLIMIT);
-				startDecay(splash);
-			}
-
+	case COMBAT_PHYSICALDAMAGE: {
+		Item* splash = nullptr;
+		switch (target->getRace()) {
+		case RACE_VENOM:
+			color = TEXTCOLOR_LIGHTGREEN;
+			effect = CONST_ME_HITBYPOISON;
+			splash = Item::CreateItem(ITEM_SMALLSPLASH, FLUID_SLIME);
 			break;
-		}
-
-		case COMBAT_ENERGYDAMAGE: {
+		case RACE_BLOOD:
+			color = TEXTCOLOR_RED;
+			effect = CONST_ME_DRAWBLOOD;
+			if (const Tile* tile = target->getTile()) {
+				if (!tile->hasFlag(TILESTATE_PROTECTIONZONE)) {
+					splash = Item::CreateItem(ITEM_SMALLSPLASH, FLUID_BLOOD);
+				}
+			}
+			break;
+		case RACE_UNDEAD:
+			color = TEXTCOLOR_LIGHTGREY;
+			effect = CONST_ME_HITAREA;
+			break;
+		case RACE_FIRE:
+			color = TEXTCOLOR_RED;
+			effect = CONST_ME_DRAWBLOOD;
+			break;
+		case RACE_ENERGY:
 			color = TEXTCOLOR_ELECTRICPURPLE;
 			effect = CONST_ME_ENERGYHIT;
 			break;
-		}
-
-		case COMBAT_EARTHDAMAGE: {
-			color = TEXTCOLOR_LIGHTGREEN;
-			effect = CONST_ME_GREEN_RINGS;
-			break;
-		}
-
-		case COMBAT_DROWNDAMAGE: {
-			color = TEXTCOLOR_LIGHTBLUE;
-			effect = CONST_ME_LOSEENERGY;
-			break;
-		}
-		case COMBAT_FIREDAMAGE: {
-			color = TEXTCOLOR_ORANGE;
-			effect = CONST_ME_HITBYFIRE;
-			break;
-		}
-		case COMBAT_ICEDAMAGE: {
-			color = TEXTCOLOR_SKYBLUE;
-			effect = CONST_ME_ICEATTACK;
-			break;
-		}
-		case COMBAT_HOLYDAMAGE: {
-			color = TEXTCOLOR_YELLOW;
-			effect = CONST_ME_HOLYDAMAGE;
-			break;
-		}
-		case COMBAT_DEATHDAMAGE: {
-			color = TEXTCOLOR_DARKRED;
-			effect = CONST_ME_SMALLCLOUDS;
-			break;
-		}
-		case COMBAT_LIFEDRAIN: {
-			color = TEXTCOLOR_RED;
-			effect = CONST_ME_MAGIC_RED;
-			break;
-		}
-		default: {
+		default:
 			color = TEXTCOLOR_NONE;
 			effect = CONST_ME_NONE;
 			break;
 		}
+
+		if (splash) {
+			internalAddItem(target->getTile(), splash, INDEX_WHEREEVER, FLAG_NOLIMIT);
+			startDecay(splash);
+		}
+
+		break;
+	}
+
+	case COMBAT_ENERGYDAMAGE: {
+		color = TEXTCOLOR_ELECTRICPURPLE;
+		effect = CONST_ME_ENERGYHIT;
+		break;
+	}
+
+	case COMBAT_EARTHDAMAGE: {
+		color = TEXTCOLOR_LIGHTGREEN;
+		effect = CONST_ME_GREEN_RINGS;
+		break;
+	}
+
+	case COMBAT_DROWNDAMAGE: {
+		color = TEXTCOLOR_LIGHTBLUE;
+		effect = CONST_ME_LOSEENERGY;
+		break;
+	}
+	case COMBAT_FIREDAMAGE: {
+		color = TEXTCOLOR_ORANGE;
+		effect = CONST_ME_HITBYFIRE;
+		break;
+	}
+	case COMBAT_ICEDAMAGE: {
+		color = TEXTCOLOR_SKYBLUE;
+		effect = CONST_ME_ICEATTACK;
+		break;
+	}
+	case COMBAT_HOLYDAMAGE: {
+		color = TEXTCOLOR_YELLOW;
+		effect = CONST_ME_HOLYDAMAGE;
+		break;
+	}
+	case COMBAT_DEATHDAMAGE: {
+		color = TEXTCOLOR_DARKRED;
+		effect = CONST_ME_SMALLCLOUDS;
+		break;
+	}
+	case COMBAT_LIFEDRAIN: {
+		color = TEXTCOLOR_RED;
+		effect = CONST_ME_MAGIC_RED;
+		break;
+	}
+	default: {
+		color = TEXTCOLOR_NONE;
+		effect = CONST_ME_NONE;
+		break;
+	}
 	}
 }
 
@@ -3998,7 +4116,8 @@ bool Game::combatChangeHealth(Creature* attacker, Creature* target, CombatDamage
 		Player* attackerPlayer;
 		if (attacker) {
 			attackerPlayer = attacker->getPlayer();
-		} else {
+		}
+		else {
 			attackerPlayer = nullptr;
 		}
 
@@ -4041,25 +4160,31 @@ bool Game::combatChangeHealth(Creature* attacker, Creature* target, CombatDamage
 					//message.type = MESSAGE_HEALED;
 					message.type = MESSAGE_EVENT_DEFAULT;
 					message.text = fmt::format("You heal {:s} for {:s}.", target->getNameDescription(), damageString);
-				} else if (tmpPlayer == targetPlayer) {
+				}
+				else if (tmpPlayer == targetPlayer) {
 					//message.type = MESSAGE_HEALED;
 					message.type = MESSAGE_EVENT_DEFAULT;
 					if (!attacker) {
 						message.text = fmt::format("You were healed for {:s}.", damageString);
-					} else if (targetPlayer == attackerPlayer) {
+					}
+					else if (targetPlayer == attackerPlayer) {
 						message.text = fmt::format("You healed yourself for {:s}.", damageString);
-					} else {
+					}
+					else {
 						message.text = fmt::format("You were healed by {:s} for {:s}.", attacker->getNameDescription(), damageString);
 					}
-				} else {
+				}
+				else {
 					//message.type = MESSAGE_HEALED_OTHERS;
 					message.type = MESSAGE_EVENT_DEFAULT;
 					if (spectatorMessage.empty()) {
 						if (!attacker) {
 							spectatorMessage = fmt::format("{:s} was healed for {:s}.", target->getNameDescription(), damageString);
-						} else if (attacker == target) {
+						}
+						else if (attacker == target) {
 							spectatorMessage = fmt::format("{:s} healed {:s}self for {:s}.", attacker->getNameDescription(), targetPlayer ? (targetPlayer->getSex() == PLAYERSEX_FEMALE ? "her" : "him") : "it", damageString);
-						} else {
+						}
+						else {
 							spectatorMessage = fmt::format("{:s} healed {:s} for {:s}.", attacker->getNameDescription(), target->getNameDescription(), damageString);
 						}
 						spectatorMessage[0] = std::toupper(spectatorMessage[0]);
@@ -4069,7 +4194,8 @@ bool Game::combatChangeHealth(Creature* attacker, Creature* target, CombatDamage
 				tmpPlayer->sendTextMessage(message);
 			}
 		}
-	} else {
+	}
+	else {
 		if (!target->isAttackable()) {
 			if (!target->isInGhostMode()) {
 				addMagicEffect(targetPos, CONST_ME_POFF);
@@ -4080,7 +4206,8 @@ bool Game::combatChangeHealth(Creature* attacker, Creature* target, CombatDamage
 		Player* attackerPlayer;
 		if (attacker) {
 			attackerPlayer = attacker->getPlayer();
-		} else {
+		}
+		else {
 			attackerPlayer = nullptr;
 		}
 
@@ -4145,25 +4272,31 @@ bool Game::combatChangeHealth(Creature* attacker, Creature* target, CombatDamage
 						message.type = MESSAGE_STATUS_SMALL;
 						message.text = fmt::format("{:s} loses {:d} mana due to your attack.", target->getNameDescription(), manaDamage);
 						message.text[0] = std::toupper(message.text[0]);
-					} else if (tmpPlayer == targetPlayer) {
+					}
+					else if (tmpPlayer == targetPlayer) {
 						//message.type = MESSAGE_DAMAGE_RECEIVED;
 						message.type = MESSAGE_STATUS_SMALL;
 						if (!attacker) {
 							message.text = fmt::format("You lose {:d} mana.", manaDamage);
-						} else if (targetPlayer == attackerPlayer) {
+						}
+						else if (targetPlayer == attackerPlayer) {
 							message.text = fmt::format("You lose {:d} mana due to your own attack.", manaDamage);
-						} else {
+						}
+						else {
 							message.text = fmt::format("You lose {:d} mana due to an attack by {:s}.", manaDamage, attacker->getNameDescription());
 						}
-					} else {
+					}
+					else {
 						//message.type = MESSAGE_DAMAGE_OTHERS;
 						message.type = MESSAGE_STATUS_SMALL;
 						if (spectatorMessage.empty()) {
 							if (!attacker) {
 								spectatorMessage = fmt::format("{:s} loses {:d} mana.", target->getNameDescription(), manaDamage);
-							} else if (attacker == target) {
+							}
+							else if (attacker == target) {
 								spectatorMessage = fmt::format("{:s} loses {:d} mana due to {:s} own attack.", target->getNameDescription(), manaDamage, targetPlayer->getSex() == PLAYERSEX_FEMALE ? "her" : "his");
-							} else {
+							}
+							else {
 								spectatorMessage = fmt::format("{:s} loses {:d} mana due to an attack by {:s}.", target->getNameDescription(), manaDamage, attacker->getNameDescription());
 							}
 							spectatorMessage[0] = std::toupper(spectatorMessage[0]);
@@ -4202,7 +4335,8 @@ bool Game::combatChangeHealth(Creature* attacker, Creature* target, CombatDamage
 		if (damage.primary.value >= targetHealth) {
 			damage.primary.value = targetHealth;
 			damage.secondary.value = 0;
-		} else if (damage.secondary.value) {
+		}
+		else if (damage.secondary.value) {
 			damage.secondary.value = std::min<int32_t>(damage.secondary.value, targetHealth - damage.primary.value);
 		}
 
@@ -4238,7 +4372,7 @@ bool Game::combatChangeHealth(Creature* attacker, Creature* target, CombatDamage
 		}*/
 
 		if (coloredText.color != TEXTCOLOR_NONE) {
-		//if (message.primary.color != TEXTCOLOR_NONE || message.secondary.color != TEXTCOLOR_NONE) {
+			//if (message.primary.color != TEXTCOLOR_NONE || message.secondary.color != TEXTCOLOR_NONE) {
 			auto damageString = fmt::format("{:d} hitpoint{:s}", realDamage, realDamage != 1 ? "s" : "");
 
 			std::string spectatorMessage;
@@ -4254,25 +4388,31 @@ bool Game::combatChangeHealth(Creature* attacker, Creature* target, CombatDamage
 					message.type = MESSAGE_EVENT_DEFAULT;
 					message.text = fmt::format("{:s} loses {:s} due to your attack.", target->getNameDescription(), damageString);
 					message.text[0] = std::toupper(message.text[0]);
-				} else if (tmpPlayer == targetPlayer) {
+				}
+				else if (tmpPlayer == targetPlayer) {
 					//message.type = MESSAGE_DAMAGE_RECEIVED;
 					message.type = MESSAGE_EVENT_DEFAULT;
 					if (!attacker) {
 						message.text = fmt::format("You lose {:s}.", damageString);
-					} else if (targetPlayer == attackerPlayer) {
+					}
+					else if (targetPlayer == attackerPlayer) {
 						message.text = fmt::format("You lose {:s} due to your own attack.", damageString);
-					} else {
+					}
+					else {
 						message.text = fmt::format("You lose {:s} due to an attack by {:s}.", damageString, attacker->getNameDescription());
 					}
-				} else {
+				}
+				else {
 					//message.type = MESSAGE_DAMAGE_OTHERS;
 					message.type = MESSAGE_EVENT_DEFAULT;
 					if (spectatorMessage.empty()) {
 						if (!attacker) {
 							spectatorMessage = fmt::format("{:s} loses {:s}.", target->getNameDescription(), damageString);
-						} else if (attacker == target) {
+						}
+						else if (attacker == target) {
 							spectatorMessage = fmt::format("{:s} loses {:s} due to {:s} own attack.", target->getNameDescription(), damageString, targetPlayer ? (targetPlayer->getSex() == PLAYERSEX_FEMALE ? "her" : "his") : "its");
-						} else {
+						}
+						else {
 							spectatorMessage = fmt::format("{:s} loses {:s} due to an attack by {:s}.", target->getNameDescription(), damageString, attacker->getNameDescription());
 						}
 						spectatorMessage[0] = std::toupper(spectatorMessage[0]);
@@ -4337,7 +4477,8 @@ bool Game::combatChangeMana(Creature* attacker, Creature* target, CombatDamage& 
 			message.primary.color = TEXTCOLOR_MAYABLUE;
 			targetPlayer->sendTextMessage(message);
 		}*/
-	} else {
+	}
+	else {
 		const Position& targetPos = target->getPosition();
 		if (!target->isAttackable()) {
 			if (!target->isInGhostMode()) {
@@ -4349,7 +4490,8 @@ bool Game::combatChangeMana(Creature* attacker, Creature* target, CombatDamage& 
 		Player* attackerPlayer;
 		if (attacker) {
 			attackerPlayer = attacker->getPlayer();
-		} else {
+		}
+		else {
 			attackerPlayer = nullptr;
 		}
 
@@ -4399,25 +4541,31 @@ bool Game::combatChangeMana(Creature* attacker, Creature* target, CombatDamage& 
 				message.type = MESSAGE_EVENT_DEFAULT;
 				message.text = fmt::format("{:s} loses {:d} mana due to your attack.", target->getNameDescription(), manaLoss);
 				message.text[0] = std::toupper(message.text[0]);
-			} else if (tmpPlayer == targetPlayer) {
+			}
+			else if (tmpPlayer == targetPlayer) {
 				//message.type = MESSAGE_DAMAGE_RECEIVED;
 				message.type = MESSAGE_EVENT_DEFAULT;
 				if (!attacker) {
 					message.text = fmt::format("You lose {:d} mana.", manaLoss);
-				} else if (targetPlayer == attackerPlayer) {
+				}
+				else if (targetPlayer == attackerPlayer) {
 					message.text = fmt::format("You lose {:d} mana due to your own attack.", manaLoss);
-				} else {
+				}
+				else {
 					message.text = fmt::format("You lose {:d} mana due to an attack by {:s}.", manaLoss, attacker->getNameDescription());
 				}
-			} else {
+			}
+			else {
 				//message.type = MESSAGE_DAMAGE_OTHERS;
 				message.type = MESSAGE_EVENT_DEFAULT;
 				if (spectatorMessage.empty()) {
 					if (!attacker) {
 						spectatorMessage = fmt::format("{:s} loses {:d} mana.", target->getNameDescription(), manaLoss);
-					} else if (attacker == target) {
+					}
+					else if (attacker == target) {
 						spectatorMessage = fmt::format("{:s} loses {:d} mana due to {:s} own attack.", target->getNameDescription(), manaLoss, targetPlayer->getSex() == PLAYERSEX_FEMALE ? "her" : "his");
-					} else {
+					}
+					else {
 						spectatorMessage = fmt::format("{:s} loses {:d} mana due to an attack by {:s}.", target->getNameDescription(), manaLoss, attacker->getNameDescription());
 					}
 					spectatorMessage[0] = std::toupper(spectatorMessage[0]);
@@ -4581,7 +4729,8 @@ void Game::startDecay(Item* item)
 		item->incrementReferenceCounter();
 		item->setDecaying(DECAYING_TRUE);
 		toDecayItems.push_front(item);
-	} else {
+	}
+	else {
 		internalDecayItem(item);
 	}
 }
@@ -4592,7 +4741,8 @@ void Game::internalDecayItem(Item* item)
 	if (it.decayTo != 0) {
 		Item* newItem = transformItem(item, item->getDecayTo());
 		startDecay(newItem);
-	} else {
+	}
+	else {
 		ReturnValue ret = internalRemoveItem(item);
 		if (ret != RETURNVALUE_NOERROR) {
 			std::cout << "[Debug - Game::internalDecayItem] internalDecayItem failed, error code: " << static_cast<uint32_t>(ret) << ", item id: " << item->getID() << std::endl;
@@ -4626,16 +4776,19 @@ void Game::checkDecay()
 			it = decayItems[bucket].erase(it);
 			internalDecayItem(item);
 			ReleaseItem(item);
-		} else if (duration < EVENT_DECAYINTERVAL * EVENT_DECAY_BUCKETS) {
+		}
+		else if (duration < EVENT_DECAYINTERVAL * EVENT_DECAY_BUCKETS) {
 			it = decayItems[bucket].erase(it);
 			size_t newBucket = (bucket + ((duration + EVENT_DECAYINTERVAL / 2) / 1000)) % EVENT_DECAY_BUCKETS;
 			if (newBucket == bucket) {
 				internalDecayItem(item);
 				ReleaseItem(item);
-			} else {
+			}
+			else {
 				decayItems[newBucket].push_back(item);
 			}
-		} else {
+		}
+		else {
 			++it;
 		}
 	}
@@ -4649,7 +4802,7 @@ void Game::checkLight()
 	g_scheduler.addEvent(createSchedulerTask(EVENT_LIGHTINTERVAL, std::bind(&Game::checkLight, this)));
 	uint8_t previousLightLevel = lightLevel;
 	updateWorldLightLevel();
-	
+
 	if (previousLightLevel != lightLevel) {
 		LightInfo lightInfo = getWorldLightInfo();
 
@@ -4663,11 +4816,14 @@ void Game::updateWorldLightLevel()
 {
 	if (getWorldTime() >= GAME_SUNRISE && getWorldTime() <= GAME_DAYTIME) {
 		lightLevel = ((GAME_DAYTIME - GAME_SUNRISE) - (GAME_DAYTIME - getWorldTime())) * float(LIGHT_CHANGE_SUNRISE) + LIGHT_NIGHT;
-	} else if (getWorldTime() >= GAME_SUNSET && getWorldTime() <= GAME_NIGHTTIME) {
+	}
+	else if (getWorldTime() >= GAME_SUNSET && getWorldTime() <= GAME_NIGHTTIME) {
 		lightLevel = LIGHT_DAY - ((getWorldTime() - GAME_SUNSET) * float(LIGHT_CHANGE_SUNSET));
-	} else if (getWorldTime() >= GAME_NIGHTTIME || getWorldTime() < GAME_SUNRISE) {
+	}
+	else if (getWorldTime() >= GAME_NIGHTTIME || getWorldTime() < GAME_SUNRISE) {
 		lightLevel = LIGHT_NIGHT;
-	} else {
+	}
+	else {
 		lightLevel = LIGHT_DAY;
 	}
 }
@@ -4718,7 +4874,8 @@ void Game::cleanup()
 		const uint32_t dur = item->getDuration();
 		if (dur >= EVENT_DECAYINTERVAL * EVENT_DECAY_BUCKETS) {
 			decayItems[lastBucket].push_back(item);
-		} else {
+		}
+		else {
 			decayItems[(lastBucket + 1 + dur / 1000) % EVENT_DECAY_BUCKETS].push_back(item);
 		}
 	}
@@ -4813,11 +4970,13 @@ void Game::updateCreatureType(Creature* creature)
 			Player* player = spectator->getPlayer();
 			if (masterPlayer == player) {
 				player->sendCreatureType(creatureId, CREATURETYPE_SUMMON_OWN);
-			} else {
+			}
+			else {
 				player->sendCreatureType(creatureId, creatureType);
 			}
 		}
-	} else {
+	}
+	else {
 		for (Creature* spectator : spectators) {
 			spectator->getPlayer()->sendCreatureType(creatureId, creatureType);
 		}
@@ -4831,7 +4990,8 @@ void Game::loadMotdNum()
 	DBResult_ptr result = db.storeQuery("SELECT `value` FROM `server_config` WHERE `config` = 'motd_num'");
 	if (result) {
 		motdNum = result->getNumber<uint32_t>("value");
-	} else {
+	}
+	else {
 		db.executeQuery("INSERT INTO `server_config` (`config`, `value`) VALUES ('motd_num', '0')");
 	}
 
@@ -4841,7 +5001,8 @@ void Game::loadMotdNum()
 		if (motdHash != transformToSHA1(g_config.getString(ConfigManager::MOTD))) {
 			++motdNum;
 		}
-	} else {
+	}
+	else {
 		db.executeQuery("INSERT INTO `server_config` (`config`, `value`) VALUES ('motd_hash', '')");
 	}
 }
@@ -4880,7 +5041,8 @@ void Game::loadPlayersRecord()
 	DBResult_ptr result = db.storeQuery("SELECT `value` FROM `server_config` WHERE `config` = 'players_record'");
 	if (result) {
 		playersRecord = result->getNumber<uint32_t>("value");
-	} else {
+	}
+	else {
 		db.executeQuery("INSERT INTO `server_config` (`config`, `value`) VALUES ('players_record', '0')");
 	}
 }
@@ -4909,7 +5071,8 @@ void Game::playerInviteToParty(uint32_t playerId, uint32_t invitedId)
 	Party* party = player->getParty();
 	if (!party) {
 		party = new Party(player);
-	} else if (party->getLeader() != player) {
+	}
+	else if (party->getLeader() != player) {
 		return;
 	}
 
@@ -5695,12 +5858,14 @@ void Game::internalRemoveItems(std::vector<Item*> itemList, uint32_t amount, boo
 			if (item->getItemCount() > amount) {
 				internalRemoveItem(item, amount);
 				break;
-			} else {
+			}
+			else {
 				amount -= item->getItemCount();
 				internalRemoveItem(item);
 			}
 		}
-	} else {
+	}
+	else {
 		for (Item* item : itemList) {
 			internalRemoveItem(item);
 		}
@@ -5758,108 +5923,110 @@ void Game::removeUniqueItem(uint16_t uniqueId)
 bool Game::reload(ReloadTypes_t reloadType)
 {
 	switch (reloadType) {
-		case RELOAD_TYPE_ACTIONS: return g_actions->reload();
-		case RELOAD_TYPE_CHAT: return g_chat->load();
-		case RELOAD_TYPE_CONFIG: return g_config.reload();
-		case RELOAD_TYPE_CREATURESCRIPTS: {
-			g_creatureEvents->reload();
-			g_creatureEvents->removeInvalidEvents();
-			return true;
+	case RELOAD_TYPE_ACTIONS: return g_actions->reload();
+	case RELOAD_TYPE_CHAT: return g_chat->load();
+	case RELOAD_TYPE_CONFIG: return g_config.reload();
+	case RELOAD_TYPE_CREATURESCRIPTS: {
+		g_creatureEvents->reload();
+		g_creatureEvents->removeInvalidEvents();
+		return true;
+	}
+	case RELOAD_TYPE_EVENTS: return g_events->load();
+	case RELOAD_TYPE_GLOBALEVENTS: return g_globalEvents->reload();
+	case RELOAD_TYPE_ITEMS: return Item::items.reload();
+	case RELOAD_TYPE_MONSTERS: return g_monsters.reload();
+	case RELOAD_TYPE_MOUNTS: return mounts.reload();
+	case RELOAD_TYPE_MOVEMENTS: return g_moveEvents->reload();
+	case RELOAD_TYPE_NPCS: {
+		Npcs::reload();
+		return true;
+	}
+
+	case RELOAD_TYPE_QUESTS: return quests.reload();
+	case RELOAD_TYPE_RAIDS: return raids.reload() && raids.startup();
+
+	case RELOAD_TYPE_SPELLS: {
+		if (!g_spells->reload()) {
+			std::cout << "[Error - Game::reload] Failed to reload spells." << std::endl;
+			std::terminate();
 		}
-		case RELOAD_TYPE_EVENTS: return g_events->load();
-		case RELOAD_TYPE_GLOBALEVENTS: return g_globalEvents->reload();
-		case RELOAD_TYPE_ITEMS: return Item::items.reload();
-		case RELOAD_TYPE_MONSTERS: return g_monsters.reload();
-		case RELOAD_TYPE_MOUNTS: return mounts.reload();
-		case RELOAD_TYPE_MOVEMENTS: return g_moveEvents->reload();
-		case RELOAD_TYPE_NPCS: {
-			Npcs::reload();
-			return true;
+		else if (!g_monsters.reload()) {
+			std::cout << "[Error - Game::reload] Failed to reload monsters." << std::endl;
+			std::terminate();
+		}
+		return true;
+	}
+
+	case RELOAD_TYPE_TALKACTIONS: return g_talkActions->reload();
+
+	case RELOAD_TYPE_WEAPONS: {
+		bool results = g_weapons->reload();
+		g_weapons->loadDefaults();
+		return results;
+	}
+
+	case RELOAD_TYPE_SCRIPTS: {
+		// commented out stuff is TODO, once we approach further in revscriptsys
+		g_actions->clear(true);
+		g_creatureEvents->clear(true);
+		g_moveEvents->clear(true);
+		g_talkActions->clear(true);
+		g_globalEvents->clear(true);
+		g_weapons->clear(true);
+		g_weapons->loadDefaults();
+		g_spells->clear(true);
+		g_scripts->loadScripts("scripts", false, true);
+		g_creatureEvents->removeInvalidEvents();
+		/*
+		Npcs::reload();
+		raids.reload() && raids.startup();
+		Item::items.reload();
+		quests.reload();
+		mounts.reload();
+		g_config.reload();
+		g_events->load();
+		g_chat->load();
+		*/
+		return true;
+	}
+
+	default: {
+		if (!g_spells->reload()) {
+			std::cout << "[Error - Game::reload] Failed to reload spells." << std::endl;
+			std::terminate();
+		}
+		else if (!g_monsters.reload()) {
+			std::cout << "[Error - Game::reload] Failed to reload monsters." << std::endl;
+			std::terminate();
 		}
 
-		case RELOAD_TYPE_QUESTS: return quests.reload();
-		case RELOAD_TYPE_RAIDS: return raids.reload() && raids.startup();
-
-		case RELOAD_TYPE_SPELLS: {
-			if (!g_spells->reload()) {
-				std::cout << "[Error - Game::reload] Failed to reload spells." << std::endl;
-				std::terminate();
-			} else if (!g_monsters.reload()) {
-				std::cout << "[Error - Game::reload] Failed to reload monsters." << std::endl;
-				std::terminate();
-			}
-			return true;
-		}
-
-		case RELOAD_TYPE_TALKACTIONS: return g_talkActions->reload();
-
-		case RELOAD_TYPE_WEAPONS: {
-			bool results = g_weapons->reload();
-			g_weapons->loadDefaults();
-			return results;
-		}
-
-		case RELOAD_TYPE_SCRIPTS: {
-			// commented out stuff is TODO, once we approach further in revscriptsys
-			g_actions->clear(true);
-			g_creatureEvents->clear(true);
-			g_moveEvents->clear(true);
-			g_talkActions->clear(true);
-			g_globalEvents->clear(true);
-			g_weapons->clear(true);
-			g_weapons->loadDefaults();
-			g_spells->clear(true);
-			g_scripts->loadScripts("scripts", false, true);
-			g_creatureEvents->removeInvalidEvents();
-			/*
-			Npcs::reload();
-			raids.reload() && raids.startup();
-			Item::items.reload();
-			quests.reload();
-			mounts.reload();
-			g_config.reload();
-			g_events->load();
-			g_chat->load();
-			*/
-			return true;
-		}
-
-		default: {
-			if (!g_spells->reload()) {
-				std::cout << "[Error - Game::reload] Failed to reload spells." << std::endl;
-				std::terminate();
-			} else if (!g_monsters.reload()) {
-				std::cout << "[Error - Game::reload] Failed to reload monsters." << std::endl;
-				std::terminate();
-			}
-
-			g_actions->reload();
-			g_config.reload();
-			g_creatureEvents->reload();
-			g_monsters.reload();
-			g_moveEvents->reload();
-			Npcs::reload();
-			raids.reload() && raids.startup();
-			g_talkActions->reload();
-			Item::items.reload();
-			g_weapons->reload();
-			g_weapons->clear(true);
-			g_weapons->loadDefaults();
-			quests.reload();
-			mounts.reload();
-			g_globalEvents->reload();
-			g_events->load();
-			g_chat->load();
-			g_actions->clear(true);
-			g_creatureEvents->clear(true);
-			g_moveEvents->clear(true);
-			g_talkActions->clear(true);
-			g_globalEvents->clear(true);
-			g_spells->clear(true);
-			g_scripts->loadScripts("scripts", false, true);
-			g_creatureEvents->removeInvalidEvents();
-			return true;
-		}
+		g_actions->reload();
+		g_config.reload();
+		g_creatureEvents->reload();
+		g_monsters.reload();
+		g_moveEvents->reload();
+		Npcs::reload();
+		raids.reload() && raids.startup();
+		g_talkActions->reload();
+		Item::items.reload();
+		g_weapons->reload();
+		g_weapons->clear(true);
+		g_weapons->loadDefaults();
+		quests.reload();
+		mounts.reload();
+		g_globalEvents->reload();
+		g_events->load();
+		g_chat->load();
+		g_actions->clear(true);
+		g_creatureEvents->clear(true);
+		g_moveEvents->clear(true);
+		g_talkActions->clear(true);
+		g_globalEvents->clear(true);
+		g_spells->clear(true);
+		g_scripts->loadScripts("scripts", false, true);
+		g_creatureEvents->removeInvalidEvents();
+		return true;
+	}
 	}
 	return true;
 }

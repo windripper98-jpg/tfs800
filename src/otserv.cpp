@@ -37,8 +37,14 @@
 #include "script.h"
 #include <fstream>
 #include <fmt/format.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#include <mmsystem.h>
+#pragma comment(lib, "winmm.lib")
+#endif
 #if __has_include("gitmetadata.h")
-	#include "gitmetadata.h"
+#include "gitmetadata.h"
 #endif
 
 DatabaseTasks g_databaseTasks;
@@ -76,7 +82,7 @@ bool argumentsHandler(const StringVector& args);
 int main(int argc, char* argv[])
 {
 	StringVector args = StringVector(argv, argv + argc);
-	if(argc > 1 && !argumentsHandler(args)) {
+	if (argc > 1 && !argumentsHandler(args)) {
 		return 0;
 	}
 
@@ -95,7 +101,8 @@ int main(int argc, char* argv[])
 	if (serviceManager.is_running()) {
 		std::cout << ">> " << g_config.getString(ConfigManager::SERVER_NAME) << " Server Online!" << std::endl << std::endl;
 		serviceManager.run();
-	} else {
+	}
+	else {
 		std::cout << ">> No services running. The server is NOT online." << std::endl;
 		g_scheduler.shutdown();
 		g_databaseTasks.shutdown();
@@ -112,10 +119,10 @@ void printServerVersion()
 {
 #if defined(GIT_RETRIEVED_STATE) && GIT_RETRIEVED_STATE
 	std::cout << STATUS_SERVER_NAME << " - Version " << GIT_DESCRIBE << std::endl;
-	std::cout << "Git SHA1 " << GIT_SHORT_SHA1  << " dated " << GIT_COMMIT_DATE_ISO8601 << std::endl;
-	#if GIT_IS_DIRTY
+	std::cout << "Git SHA1 " << GIT_SHORT_SHA1 << " dated " << GIT_COMMIT_DATE_ISO8601 << std::endl;
+#if GIT_IS_DIRTY
 	std::cout << "*** DIRTY - NOT OFFICIAL RELEASE ***" << std::endl;
-	#endif
+#endif
 #else
 	std::cout << STATUS_SERVER_NAME << " - Version " << STATUS_SERVER_VERSION << std::endl;
 #endif
@@ -135,7 +142,7 @@ void printServerVersion()
 #if defined(LUAJIT_VERSION)
 	std::cout << "Linked with " << LUAJIT_VERSION << " for Lua support" << std::endl;
 #else
-	std::cout << "Linked with " << LUA_RELEASE << " for Lua support"  << std::endl;
+	std::cout << "Linked with " << LUA_RELEASE << " for Lua support" << std::endl;
 #endif
 	std::cout << std::endl;
 
@@ -145,7 +152,7 @@ void printServerVersion()
 	std::cout << std::endl;
 }
 
-void mainLoader(int, char*[], ServiceManager* services)
+void mainLoader(int, char* [], ServiceManager* services)
 {
 	//dispatcher thread
 	g_game.setGameState(GAME_STATE_STARTUP);
@@ -153,6 +160,7 @@ void mainLoader(int, char*[], ServiceManager* services)
 	srand(static_cast<unsigned int>(OTSYS_TIME()));
 #ifdef _WIN32
 	SetConsoleTitle(STATUS_SERVER_NAME);
+	timeBeginPeriod(1); // 1ms timer resolution, default ~15ms makes walking uneven
 #endif
 
 	printServerVersion();
@@ -169,7 +177,8 @@ void mainLoader(int, char*[], ServiceManager* services)
 			config_lua.close();
 			config_lua_dist.close();
 		}
-	} else {
+	}
+	else {
 		c_test.close();
 	}
 
@@ -184,7 +193,8 @@ void mainLoader(int, char*[], ServiceManager* services)
 	const std::string& defaultPriority = g_config.getString(ConfigManager::DEFAULT_PRIORITY);
 	if (strcasecmp(defaultPriority.c_str(), "high") == 0) {
 		SetPriorityClass(GetCurrentProcess(), HIGH_PRIORITY_CLASS);
-	} else if (strcasecmp(defaultPriority.c_str(), "above-normal") == 0) {
+	}
+	else if (strcasecmp(defaultPriority.c_str(), "above-normal") == 0) {
 		SetPriorityClass(GetCurrentProcess(), ABOVE_NORMAL_PRIORITY_CLASS);
 	}
 #endif
@@ -192,7 +202,8 @@ void mainLoader(int, char*[], ServiceManager* services)
 	//set RSA key
 	try {
 		g_RSA.loadPEM("key.pem");
-	} catch(const std::exception& e) {
+	}
+	catch (const std::exception& e) {
 		startupErrorMessage(e.what());
 		return;
 	}
@@ -275,11 +286,14 @@ void mainLoader(int, char*[], ServiceManager* services)
 	std::string worldType = asLowerCaseString(g_config.getString(ConfigManager::WORLD_TYPE));
 	if (worldType == "pvp") {
 		g_game.setWorldType(WORLD_TYPE_PVP);
-	} else if (worldType == "no-pvp") {
+	}
+	else if (worldType == "no-pvp") {
 		g_game.setWorldType(WORLD_TYPE_NO_PVP);
-	} else if (worldType == "pvp-enforced") {
+	}
+	else if (worldType == "pvp-enforced") {
 		g_game.setWorldType(WORLD_TYPE_PVP_ENFORCED);
-	} else {
+	}
+	else {
 		std::cout << std::endl;
 		startupErrorMessage(fmt::format("Unknown world type: {:s}, valid world types are: pvp, no-pvp and pvp-enforced.", g_config.getString(ConfigManager::WORLD_TYPE)));
 		return;
@@ -310,13 +324,17 @@ void mainLoader(int, char*[], ServiceManager* services)
 
 	if (strRentPeriod == "yearly") {
 		rentPeriod = RENTPERIOD_YEARLY;
-	} else if (strRentPeriod == "weekly") {
+	}
+	else if (strRentPeriod == "weekly") {
 		rentPeriod = RENTPERIOD_WEEKLY;
-	} else if (strRentPeriod == "monthly") {
+	}
+	else if (strRentPeriod == "monthly") {
 		rentPeriod = RENTPERIOD_MONTHLY;
-	} else if (strRentPeriod == "daily") {
+	}
+	else if (strRentPeriod == "daily") {
 		rentPeriod = RENTPERIOD_DAILY;
-	} else {
+	}
+	else {
 		rentPeriod = RENTPERIOD_NEVER;
 	}
 
@@ -343,14 +361,15 @@ bool argumentsHandler(const StringVector& args)
 	for (const auto& arg : args) {
 		if (arg == "--help") {
 			std::clog << "Usage:\n"
-			"\n"
-			"\t--config=$1\t\tAlternate configuration file path.\n"
-			"\t--ip=$1\t\t\tIP address of the server.\n"
-			"\t\t\t\tShould be equal to the global IP.\n"
-			"\t--login-port=$1\tPort for login server to listen on.\n"
-			"\t--game-port=$1\tPort for game server to listen on.\n";
+				"\n"
+				"\t--config=$1\t\tAlternate configuration file path.\n"
+				"\t--ip=$1\t\t\tIP address of the server.\n"
+				"\t\t\t\tShould be equal to the global IP.\n"
+				"\t--login-port=$1\tPort for login server to listen on.\n"
+				"\t--game-port=$1\tPort for game server to listen on.\n";
 			return false;
-		} else if (arg == "--version") {
+		}
+		else if (arg == "--version") {
 			printServerVersion();
 			return false;
 		}

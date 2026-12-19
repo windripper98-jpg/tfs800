@@ -1753,8 +1753,8 @@ void Item::startDecaying()
 
 template<>
 const std::string& ItemAttributes::CustomAttribute::get<std::string>() {
-	if (value.type() == typeid(std::string)) {
-		return boost::get<std::string>(value);
+	if (std::holds_alternative<std::string>(value)) {
+		return std::get<std::string>(value);
 	}
 
 	return emptyString;
@@ -1762,8 +1762,8 @@ const std::string& ItemAttributes::CustomAttribute::get<std::string>() {
 
 template<>
 const int64_t& ItemAttributes::CustomAttribute::get<int64_t>() {
-	if (value.type() == typeid(int64_t)) {
-		return boost::get<int64_t>(value);
+	if (std::holds_alternative<int64_t>(value)) {
+		return std::get<int64_t>(value);
 	}
 
 	return emptyInt;
@@ -1771,8 +1771,8 @@ const int64_t& ItemAttributes::CustomAttribute::get<int64_t>() {
 
 template<>
 const double& ItemAttributes::CustomAttribute::get<double>() {
-	if (value.type() == typeid(double)) {
-		return boost::get<double>(value);
+	if (std::holds_alternative<double>(value)) {
+		return std::get<double>(value);
 	}
 
 	return emptyDouble;
@@ -1780,8 +1780,8 @@ const double& ItemAttributes::CustomAttribute::get<double>() {
 
 template<>
 const bool& ItemAttributes::CustomAttribute::get<bool>() {
-	if (value.type() == typeid(bool)) {
-		return boost::get<bool>(value);
+	if (std::holds_alternative<bool>(value)) {
+		return std::get<bool>(value);
 	}
 
 	return emptyBool;

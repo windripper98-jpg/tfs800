@@ -59,7 +59,8 @@ bool Creature::canSee(const Position& myPos, const Position& pos, int32_t viewRa
 		if (pos.z > 7) {
 			return false;
 		}
-	} else if (myPos.z >= 8) {
+	}
+	else if (myPos.z >= 8) {
 		// we are underground (8 -> 15)
 		// we can't see floors above 8
 		if (pos.z < 8) {
@@ -210,7 +211,8 @@ void Creature::onWalk()
 
 				forceUpdateFollowPath = true;
 			}
-		} else {
+		}
+		else {
 			stopEventWalk();
 
 			if (listWalkDir.empty()) {
@@ -398,7 +400,7 @@ void Creature::onAddTileItem(const Tile* tile, const Position& pos)
 }
 
 void Creature::onUpdateTileItem(const Tile* tile, const Position& pos, const Item*,
-                                const ItemType& oldType, const Item*, const ItemType& newType)
+	const ItemType& oldType, const Item*, const ItemType& newType)
 {
 	if (!isMapLoaded) {
 		return;
@@ -435,7 +437,8 @@ void Creature::onCreatureAppear(Creature* creature, bool isLogin)
 		if (isLogin) {
 			setLastPosition(getPosition());
 		}
-	} else if (isMapLoaded) {
+	}
+	else if (isMapLoaded) {
 		if (creature->getPosition().z == getPosition().z) {
 			updateTileCache(creature->getTile(), creature->getPosition());
 		}
@@ -449,7 +452,8 @@ void Creature::onRemoveCreature(Creature* creature, bool)
 		if (master && !master->isRemoved()) {
 			setMaster(nullptr);
 		}
-	} else if (isMapLoaded) {
+	}
+	else if (isMapLoaded) {
 		if (creature->getPosition().z == getPosition().z) {
 			updateTileCache(creature->getTile(), creature->getPosition());
 		}
@@ -484,7 +488,7 @@ void Creature::onAttackedCreatureChangeZone(ZoneType_t zone)
 }
 
 void Creature::onCreatureMove(Creature* creature, const Tile* newTile, const Position& newPos,
-                              const Tile* oldTile, const Position& oldPos, bool teleport)
+	const Tile* oldTile, const Position& oldPos, bool teleport)
 {
 	if (creature == this) {
 		lastStep = OTSYS_TIME();
@@ -494,11 +498,13 @@ void Creature::onCreatureMove(Creature* creature, const Tile* newTile, const Pos
 			if (oldPos.z != newPos.z) {
 				//floor change extra cost
 				lastStepCost = 2;
-			} else if (Position::getDistanceX(newPos, oldPos) >= 1 && Position::getDistanceY(newPos, oldPos) >= 1) {
+			}
+			else if (Position::getDistanceX(newPos, oldPos) >= 1 && Position::getDistanceY(newPos, oldPos) >= 1) {
 				//diagonal extra cost
 				lastStepCost = getPlayer() ? 2 : 3;
 			}
-		} else {
+		}
+		else {
 			stopEventWalk();
 		}
 
@@ -525,7 +531,8 @@ void Creature::onCreatureMove(Creature* creature, const Tile* newTile, const Pos
 		if (isMapLoaded) {
 			if (teleport || oldPos.z != newPos.z) {
 				updateMapCache();
-			} else {
+			}
+			else {
 				const Position& myPos = getPosition();
 
 				if (oldPos.y > newPos.y) { //north
@@ -539,7 +546,8 @@ void Creature::onCreatureMove(Creature* creature, const Tile* newTile, const Pos
 						Tile* cacheTile = g_game.map.getTile(myPos.getX() + x, myPos.getY() - maxWalkCacheHeight, myPos.z);
 						updateTileCache(cacheTile, x, -maxWalkCacheHeight);
 					}
-				} else if (oldPos.y < newPos.y) { // south
+				}
+				else if (oldPos.y < newPos.y) { // south
 					//shift y north
 					for (int32_t y = 0; y <= mapWalkHeight - 2; ++y) {
 						memcpy(localMapCache[y], localMapCache[y + 1], sizeof(localMapCache[y]));
@@ -560,7 +568,8 @@ void Creature::onCreatureMove(Creature* creature, const Tile* newTile, const Pos
 
 					if (dy < 0) {
 						endy += dy;
-					} else if (dy > 0) {
+					}
+					else if (dy > 0) {
 						starty = dy;
 					}
 
@@ -575,7 +584,8 @@ void Creature::onCreatureMove(Creature* creature, const Tile* newTile, const Pos
 						Tile* cacheTile = g_game.map.getTile(myPos.x + maxWalkCacheWidth, myPos.y + y, myPos.z);
 						updateTileCache(cacheTile, maxWalkCacheWidth, y);
 					}
-				} else if (oldPos.x > newPos.x) { // west
+				}
+				else if (oldPos.x > newPos.x) { // west
 					//shift y east
 					int32_t starty = 0;
 					int32_t endy = mapWalkHeight - 1;
@@ -583,7 +593,8 @@ void Creature::onCreatureMove(Creature* creature, const Tile* newTile, const Pos
 
 					if (dy < 0) {
 						endy += dy;
-					} else if (dy > 0) {
+					}
+					else if (dy > 0) {
 						starty = dy;
 					}
 
@@ -603,7 +614,8 @@ void Creature::onCreatureMove(Creature* creature, const Tile* newTile, const Pos
 				updateTileCache(oldTile, oldPos);
 			}
 		}
-	} else {
+	}
+	else {
 		if (isMapLoaded) {
 			const Position& myPos = getPosition();
 
@@ -630,7 +642,8 @@ void Creature::onCreatureMove(Creature* creature, const Tile* newTile, const Pos
 	if (creature == attackedCreature || (creature == this && attackedCreature)) {
 		if (newPos.z != oldPos.z || !canSee(attackedCreature->getPosition())) {
 			onCreatureDisappear(attackedCreature, false);
-		} else {
+		}
+		else {
 			if (hasExtraSwing()) {
 				//our target is moving lets see if we can get in hit
 				g_dispatcher.addTask(createTask(std::bind(&Game::checkCreatureAttack, &g_game, getID())));
@@ -666,7 +679,8 @@ void Creature::onDeath()
 	if (lastHitCreature) {
 		lastHitUnjustified = lastHitCreature->onKilledCreature(this);
 		lastHitCreatureMaster = lastHitCreature->getMaster();
-	} else {
+	}
+	else {
 		lastHitCreatureMaster = nullptr;
 	}
 
@@ -698,7 +712,8 @@ void Creature::onDeath()
 				auto tmpIt = experienceMap.find(attacker);
 				if (tmpIt == experienceMap.end()) {
 					experienceMap[attacker] = gainExp;
-				} else {
+				}
+				else {
 					tmpIt->second += gainExp;
 				}
 			}
@@ -742,20 +757,21 @@ bool Creature::dropCorpse(Creature* lastHitCreature, Creature* mostDamageCreatur
 		}
 
 		g_game.addMagicEffect(getPosition(), CONST_ME_POFF);
-	} else {
+	}
+	else {
 		Item* splash;
 		switch (getRace()) {
-			case RACE_VENOM:
-				splash = Item::CreateItem(ITEM_FULLSPLASH, FLUID_SLIME);
-				break;
+		case RACE_VENOM:
+			splash = Item::CreateItem(ITEM_FULLSPLASH, FLUID_SLIME);
+			break;
 
-			case RACE_BLOOD:
-				splash = Item::CreateItem(ITEM_FULLSPLASH, FLUID_BLOOD);
-				break;
+		case RACE_BLOOD:
+			splash = Item::CreateItem(ITEM_FULLSPLASH, FLUID_BLOOD);
+			break;
 
-			default:
-				splash = nullptr;
-				break;
+		default:
+			splash = nullptr;
+			break;
 		}
 
 		Tile* tile = getTile();
@@ -804,7 +820,8 @@ void Creature::changeHealth(int32_t healthChange, bool sendHealthChange/* = true
 
 	if (healthChange > 0) {
 		health += std::min<int32_t>(healthChange, getMaxHealth() - health);
-	} else {
+	}
+	else {
 		health = std::max<int32_t>(0, health + healthChange);
 	}
 
@@ -831,20 +848,22 @@ void Creature::drainHealth(Creature* attacker, int32_t damage)
 
 	if (attacker) {
 		attacker->onAttackedCreatureDrainHealth(this, damage);
-	} else {
+	}
+	else {
 		lastHitCreatureId = 0;
 	}
 }
 
 BlockType_t Creature::blockHit(Creature* attacker, CombatType_t combatType, int32_t& damage,
-                               bool checkDefense /* = false */, bool checkArmor /* = false */, bool /* field = false */, bool /* ignoreResistances = false */)
+	bool checkDefense /* = false */, bool checkArmor /* = false */, bool /* field = false */, bool /* ignoreResistances = false */)
 {
 	BlockType_t blockType = BLOCK_NONE;
 
 	if (isImmune(combatType)) {
 		damage = 0;
 		blockType = BLOCK_IMMUNITY;
-	} else if (checkDefense || checkArmor) {
+	}
+	else if (checkDefense || checkArmor) {
 		bool hasDefense = false;
 
 		if (blockCount > 0) {
@@ -866,7 +885,8 @@ BlockType_t Creature::blockHit(Creature* attacker, CombatType_t combatType, int3
 			int32_t armor = getArmor();
 			if (armor > 3) {
 				damage -= uniform_random(armor / 2, armor - (armor % 2 + 1));
-			} else if (armor > 0) {
+			}
+			else if (armor > 0) {
 				--damage;
 			}
 
@@ -902,7 +922,8 @@ bool Creature::setAttackedCreature(Creature* creature)
 		attackedCreature = creature;
 		onAttackedCreature(attackedCreature);
 		attackedCreature->onAttacked();
-	} else {
+	}
+	else {
 		attackedCreature = nullptr;
 	}
 
@@ -933,14 +954,16 @@ void Creature::goToFollowCreature()
 
 			if (monster->isFleeing()) {
 				monster->getDistanceStep(followCreature->getPosition(), dir, true);
-			} else { // maxTargetDist > 1
+			}
+			else { // maxTargetDist > 1
 				if (!monster->getDistanceStep(followCreature->getPosition(), dir)) {
 					// if we can't get anything then let the A* calculate
 					listWalkDir.clear();
 					if (getPathTo(followCreature->getPosition(), listWalkDir, fpp)) {
 						hasFollowPath = true;
 						startAutoWalk();
-					} else {
+					}
+					else {
 						hasFollowPath = false;
 					}
 					return;
@@ -954,12 +977,14 @@ void Creature::goToFollowCreature()
 				hasFollowPath = true;
 				startAutoWalk();
 			}
-		} else {
+		}
+		else {
 			listWalkDir.clear();
 			if (getPathTo(followCreature->getPosition(), listWalkDir, fpp)) {
 				hasFollowPath = true;
 				startAutoWalk();
-			} else {
+			}
+			else {
 				hasFollowPath = false;
 			}
 		}
@@ -990,7 +1015,8 @@ bool Creature::setFollowCreature(Creature* creature)
 		forceUpdateFollowPath = false;
 		followCreature = creature;
 		isUpdatingPath = true;
-	} else {
+	}
+	else {
 		isUpdatingPath = false;
 		followCreature = nullptr;
 	}
@@ -1038,7 +1064,8 @@ void Creature::addDamagePoints(Creature* attacker, int32_t damagePoints)
 		cb.ticks = OTSYS_TIME();
 		cb.total = damagePoints;
 		damageMap[attackerId] = cb;
-	} else {
+	}
+	else {
 		it->second.total += damagePoints;
 		it->second.ticks = OTSYS_TIME();
 	}
@@ -1050,7 +1077,8 @@ void Creature::onAddCondition(ConditionType_t type)
 {
 	if (type == CONDITION_PARALYZE && hasCondition(CONDITION_HASTE)) {
 		removeCondition(CONDITION_HASTE);
-	} else if (type == CONDITION_HASTE && hasCondition(CONDITION_PARALYZE)) {
+	}
+	else if (type == CONDITION_HASTE && hasCondition(CONDITION_PARALYZE)) {
 		removeCondition(CONDITION_PARALYZE);
 	}
 }
@@ -1073,32 +1101,32 @@ void Creature::onTickCondition(ConditionType_t type, bool& bRemove)
 	}
 
 	switch (type) {
-		case CONDITION_FIRE:
-			bRemove = (field->getCombatType() != COMBAT_FIREDAMAGE);
-			break;
-		case CONDITION_ENERGY:
-			bRemove = (field->getCombatType() != COMBAT_ENERGYDAMAGE);
-			break;
-		case CONDITION_POISON:
-			bRemove = (field->getCombatType() != COMBAT_EARTHDAMAGE);
-			break;
-		case CONDITION_FREEZING:
-			bRemove = (field->getCombatType() != COMBAT_ICEDAMAGE);
-			break;
-		case CONDITION_DAZZLED:
-			bRemove = (field->getCombatType() != COMBAT_HOLYDAMAGE);
-			break;
-		case CONDITION_CURSED:
-			bRemove = (field->getCombatType() != COMBAT_DEATHDAMAGE);
-			break;
-		case CONDITION_DROWN:
-			bRemove = (field->getCombatType() != COMBAT_DROWNDAMAGE);
-			break;
-		case CONDITION_BLEEDING:
-			bRemove = (field->getCombatType() != COMBAT_PHYSICALDAMAGE);
-			break;
-		default:
-			break;
+	case CONDITION_FIRE:
+		bRemove = (field->getCombatType() != COMBAT_FIREDAMAGE);
+		break;
+	case CONDITION_ENERGY:
+		bRemove = (field->getCombatType() != COMBAT_ENERGYDAMAGE);
+		break;
+	case CONDITION_POISON:
+		bRemove = (field->getCombatType() != COMBAT_EARTHDAMAGE);
+		break;
+	case CONDITION_FREEZING:
+		bRemove = (field->getCombatType() != COMBAT_ICEDAMAGE);
+		break;
+	case CONDITION_DAZZLED:
+		bRemove = (field->getCombatType() != COMBAT_HOLYDAMAGE);
+		break;
+	case CONDITION_CURSED:
+		bRemove = (field->getCombatType() != COMBAT_DEATHDAMAGE);
+		break;
+	case CONDITION_DROWN:
+		bRemove = (field->getCombatType() != COMBAT_DROWNDAMAGE);
+		break;
+	case CONDITION_BLEEDING:
+		bRemove = (field->getCombatType() != COMBAT_PHYSICALDAMAGE);
+		break;
+	default:
+		break;
 	}
 }
 
@@ -1429,14 +1457,16 @@ int64_t Creature::getStepDuration() const
 		if (groundSpeed == 0) {
 			groundSpeed = 150;
 		}
-	} else {
+	}
+	else {
 		groundSpeed = 150;
 	}
 
 	//double duration = std::floor(1000 * groundSpeed / calculatedStepSpeed);
 	//int64_t stepDuration = std::ceil(duration / 50) * 50;
-	double duration = std::floor(1000 * groundSpeed) / stepSpeed;
-	int64_t stepDuration = std::ceil(duration / 50) * 50;
+	// exact step duration (linear speed law, same as 8.0 client uses) - no rounding to 50ms,
+	// rounding made the server confirm steps later than the client expected = stutter
+	int64_t stepDuration = static_cast<int64_t>(std::ceil(static_cast<double>(1000 * groundSpeed) / stepSpeed));
 
 	const Monster* monster = getMonster();
 	if (monster && monster->isTargetNearby() && !monster->isFleeing() && !monster->getMaster()) {
@@ -1453,7 +1483,8 @@ int64_t Creature::getEventStepTicks(bool onlyDelay) const
 		int64_t stepDuration = getStepDuration();
 		if (onlyDelay && stepDuration > 0) {
 			ret = 1;
-		} else {
+		}
+		else {
 			ret = stepDuration * lastStepCost;
 		}
 	}
@@ -1488,7 +1519,8 @@ bool Creature::registerCreatureEvent(const std::string& name)
 				return false;
 			}
 		}
-	} else {
+	}
+	else {
 		scriptEventsBitField |= static_cast<uint32_t>(1) << type;
 	}
 
@@ -1552,7 +1584,7 @@ CreatureEventList Creature::getCreatureEvents(CreatureEventType_t type)
 }
 
 bool FrozenPathingConditionCall::isInRange(const Position& startPos, const Position& testPos,
-        const FindPathParams& fpp) const
+	const FindPathParams& fpp) const
 {
 	if (fpp.fullPathSearch) {
 		if (testPos.x > targetPos.x + fpp.maxTargetDist) {
@@ -1570,7 +1602,8 @@ bool FrozenPathingConditionCall::isInRange(const Position& startPos, const Posit
 		if (testPos.y < targetPos.y - fpp.maxTargetDist) {
 			return false;
 		}
-	} else {
+	}
+	else {
 		int_fast32_t dx = Position::getOffsetX(startPos, targetPos);
 
 		int32_t dxMax = (dx >= 0 ? fpp.maxTargetDist : 0);
@@ -1599,7 +1632,7 @@ bool FrozenPathingConditionCall::isInRange(const Position& startPos, const Posit
 }
 
 bool FrozenPathingConditionCall::operator()(const Position& startPos, const Position& testPos,
-        const FindPathParams& fpp, int32_t& bestMatchDist) const
+	const FindPathParams& fpp, int32_t& bestMatchDist) const
 {
 	if (!isInRange(startPos, testPos, fpp)) {
 		return false;
@@ -1616,7 +1649,8 @@ bool FrozenPathingConditionCall::operator()(const Position& startPos, const Posi
 		}
 
 		return true;
-	} else if (testDist <= fpp.maxTargetDist) {
+	}
+	else if (testDist <= fpp.maxTargetDist) {
 		if (testDist < fpp.minTargetDist) {
 			return false;
 		}
@@ -1624,7 +1658,8 @@ bool FrozenPathingConditionCall::operator()(const Position& startPos, const Posi
 		if (testDist == fpp.maxTargetDist) {
 			bestMatchDist = 0;
 			return true;
-		} else if (testDist > bestMatchDist) {
+		}
+		else if (testDist > bestMatchDist) {
 			//not quite what we want, but the best so far
 			bestMatchDist = testDist;
 			return true;
@@ -1635,9 +1670,9 @@ bool FrozenPathingConditionCall::operator()(const Position& startPos, const Posi
 
 bool Creature::isInvisible() const
 {
-	return std::find_if(conditions.begin(), conditions.end(), [] (const Condition* condition) {
+	return std::find_if(conditions.begin(), conditions.end(), [](const Condition* condition) {
 		return condition->getType() == CONDITION_INVISIBLE;
-	}) != conditions.end();
+		}) != conditions.end();
 }
 
 bool Creature::getPathTo(const Position& targetPos, std::vector<Direction>& dirList, const FindPathParams& fpp) const

@@ -2721,9 +2721,10 @@
 		<attribute key="weight" value="105" />
 		<attribute key="charges" value="2" />
 	</item>
-	<item id="2270" article="a" name="spell rune">
+	<item id="2270" article="a" name="manarune">
 		<attribute key="type" value="rune" />
 		<attribute key="weight" value="120" />
+				<attribute key="charges" value="1" />
 	</item>
 	<item id="2271" article="an" name="icicle rune">
 		<attribute key="type" value="rune" />

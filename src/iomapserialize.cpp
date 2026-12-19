@@ -25,6 +25,11 @@
 
 #include <fmt/format.h>
 
+// fmt 10+ nie formatuje zwyklych enumow automatycznie - formatujemy je jako int
+template <> struct fmt::formatter<AccessList_t> : fmt::formatter<int> {
+	auto format(AccessList_t v, fmt::format_context& ctx) const { return fmt::formatter<int>::format(static_cast<int>(v), ctx); }
+};
+
 extern Game g_game;
 
 void IOMapSerialize::loadHouseItems(Map* map)

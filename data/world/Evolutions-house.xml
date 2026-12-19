@@ -1,0 +1,335 @@
+<?xml version="1.0"?>
+<houses>
+	<house name="Inferno City House #1" houseid="1" entryx="492" entryy="378" entryz="7" rent="0" townid="1" size="38" />
+	<house name="Inferno City House #2" houseid="2" entryx="484" entryy="373" entryz="6" rent="0" townid="1" size="23" />
+	<house name="Inferno City House #3" houseid="3" entryx="482" entryy="369" entryz="6" rent="0" townid="1" size="35" />
+	<house name="Inferno City House #4" houseid="4" entryx="483" entryy="367" entryz="6" rent="0" townid="1" size="26" />
+	<house name="Inferno City House #5" houseid="5" entryx="487" entryy="368" entryz="6" rent="0" townid="1" size="26" />
+	<house name="Inferno City House #6" houseid="6" entryx="492" entryy="369" entryz="6" rent="0" townid="1" size="19" />
+	<house name="Inferno City House #7" houseid="7" entryx="495" entryy="394" entryz="7" rent="0" townid="1" size="28" />
+	<house name="Inferno City House #8" houseid="8" entryx="503" entryy="391" entryz="7" rent="0" townid="1" size="28" />
+	<house name="Inferno City House #9" houseid="9" entryx="503" entryy="386" entryz="7" rent="0" townid="1" size="23" />
+	<house name="Inferno City House #10" houseid="10" entryx="509" entryy="395" entryz="7" rent="0" townid="1" size="24" />
+	<house name="Inferno City House #11" houseid="11" entryx="507" entryy="401" entryz="6" rent="0" townid="1" size="18" />
+	<house name="Inferno City House #12" houseid="12" entryx="513" entryy="393" entryz="7" rent="0" townid="1" size="74" />
+	<house name="Inferno City House #13" houseid="13" entryx="513" entryy="386" entryz="7" rent="0" townid="1" size="28" />
+	<house name="Inferno City House #14" houseid="14" entryx="515" entryy="382" entryz="7" rent="0" townid="1" size="22" />
+	<house name="Premmy Island House #1" houseid="15" entryx="461" entryy="635" entryz="7" rent="0" townid="4" size="64" />
+	<house name="Premmy Island House #2" houseid="16" entryx="454" entryy="639" entryz="7" rent="0" townid="4" size="46" />
+	<house name="Premmy Island House #3" houseid="17" entryx="453" entryy="647" entryz="7" rent="0" townid="4" size="30" />
+	<house name="Premmy Island House #4" houseid="18" entryx="456" entryy="647" entryz="7" rent="0" townid="4" size="40" />
+	<house name="Premmy Island House #5" houseid="19" entryx="463" entryy="652" entryz="7" rent="0" townid="4" size="27" />
+	<house name="Premmy Island House #6" houseid="20" entryx="445" entryy="659" entryz="7" rent="0" townid="4" size="52" />
+	<house name="Premmy Island House #7" houseid="21" entryx="456" entryy="664" entryz="7" rent="0" townid="4" size="37" />
+	<house name="Premmy Island House #8" houseid="22" entryx="458" entryy="662" entryz="7" rent="0" townid="4" size="27" />
+	<house name="Premmy Island House #9" houseid="23" entryx="448" entryy="669" entryz="7" rent="0" townid="4" size="46" />
+	<house name="Premmy Island House #10" houseid="24" entryx="421" entryy="665" entryz="7" rent="0" townid="4" size="70" />
+	<house name="Premmy Island House #11" houseid="25" entryx="426" entryy="657" entryz="7" rent="0" townid="4" size="35" />
+	<house name="Premmy Island House #12" houseid="26" entryx="424" entryy="657" entryz="7" rent="0" townid="4" size="12" />
+	<house name="Premmy Island House #13" houseid="27" entryx="431" entryy="646" entryz="7" rent="0" townid="4" size="41" />
+	<house name="Premmy Island House #14" houseid="28" entryx="420" entryy="672" entryz="6" rent="0" townid="4" size="35" />
+	<house name="Premmy Island House #15" houseid="29" entryx="433" entryy="673" entryz="6" rent="0" townid="4" size="50" />
+	<house name="Premmy Island House #16" houseid="30" entryx="453" entryy="647" entryz="6" rent="0" townid="4" size="36" />
+	<house name="Premmy Island House #17" houseid="31" entryx="454" entryy="643" entryz="6" rent="0" townid="4" size="32" />
+	<house name="Premmy Island House #18" houseid="32" entryx="459" entryy="643" entryz="6" rent="0" townid="4" size="24" />
+	<house name="Premmy Island House #19" houseid="33" entryx="465" entryy="631" entryz="6" rent="0" townid="4" size="33" />
+	<house name="Premmy Island House #20" houseid="34" entryx="452" entryy="630" entryz="6" rent="0" townid="4" size="50" />
+	<house name="Premmy Island House #21" houseid="35" entryx="459" entryy="658" entryz="6" rent="0" townid="4" size="18" />
+	<house name="Premmy Island House #22" houseid="36" entryx="453" entryy="658" entryz="6" rent="0" townid="4" size="36" />
+	<house name="Premmy Island House #23" houseid="37" entryx="453" entryy="660" entryz="6" rent="0" townid="4" size="37" />
+	<house name="Premmy Island House #24" houseid="38" entryx="465" entryy="670" entryz="6" rent="0" townid="4" size="16" />
+	<house name="Premmy Island House #25" houseid="39" entryx="461" entryy="674" entryz="5" rent="0" townid="4" size="16" />
+	<house name="Premmy Island House #26" houseid="40" entryx="452" entryy="673" entryz="6" rent="0" townid="4" size="50" />
+	<house name="Desert City House #1" houseid="41" entryx="374" entryy="471" entryz="7" rent="0" townid="6" size="12" />
+	<house name="Desert City House #2" houseid="42" entryx="369" entryy="466" entryz="7" rent="0" townid="6" size="6" />
+	<house name="Desert City House #3" houseid="43" entryx="363" entryy="471" entryz="7" rent="0" townid="6" size="10" />
+	<house name="Desert City House #4" houseid="44" entryx="369" entryy="477" entryz="7" rent="0" townid="6" size="11" />
+	<house name="Desert City House #5" houseid="45" entryx="369" entryy="475" entryz="6" rent="0" townid="6" size="14" />
+	<house name="Desert City House #6" houseid="46" entryx="375" entryy="489" entryz="7" rent="0" townid="6" size="8" />
+	<house name="Desert City House #7" houseid="47" entryx="376" entryy="490" entryz="7" rent="0" townid="6" size="13" />
+	<house name="Desert City House #8" houseid="48" entryx="376" entryy="493" entryz="7" rent="0" townid="6" size="7" />
+	<house name="Desert City House #9" houseid="49" entryx="376" entryy="494" entryz="6" rent="0" townid="6" size="21" />
+	<house name="Desert City House #10" houseid="50" entryx="363" entryy="462" entryz="7" rent="0" townid="6" size="26" />
+	<house name="Desert City House #11" houseid="51" entryx="351" entryy="466" entryz="7" rent="0" townid="6" size="17" />
+	<house name="Desert City House #12" houseid="52" entryx="351" entryy="477" entryz="7" rent="0" townid="6" size="19" />
+	<house name="Desert City House #13" houseid="53" entryx="355" entryy="471" entryz="6" rent="0" townid="6" size="10" />
+	<house name="Desert City House #14" houseid="54" entryx="339" entryy="462" entryz="7" rent="0" townid="6" size="25" />
+	<house name="Desert City House #15" houseid="55" entryx="322" entryy="462" entryz="7" rent="0" townid="6" size="25" />
+	<house name="Desert City House #16" houseid="56" entryx="307" entryy="481" entryz="7" rent="0" townid="6" size="26" />
+	<house name="Desert City House #17" houseid="57" entryx="323" entryy="494" entryz="7" rent="0" townid="6" size="22" />
+	<house name="Desert City House #18" houseid="58" entryx="334" entryy="494" entryz="7" rent="0" townid="6" size="22" />
+	<house name="Desert City House #19" houseid="59" entryx="329" entryy="499" entryz="6" rent="0" townid="6" size="18" />
+	<house name="Desert City House #20" houseid="60" entryx="345" entryy="498" entryz="7" rent="0" townid="6" size="22" />
+	<house name="Desert City House #21" houseid="61" entryx="350" entryy="498" entryz="7" rent="0" townid="6" size="22" />
+	<house name="Desert City House #22" houseid="62" entryx="355" entryy="498" entryz="7" rent="0" townid="6" size="22" />
+	<house name="Desert City House #23" houseid="63" entryx="360" entryy="498" entryz="7" rent="0" townid="6" size="22" />
+	<house name="Desert City House #24" houseid="64" entryx="345" entryy="502" entryz="7" rent="0" townid="6" size="22" />
+	<house name="Desert City House #25" houseid="65" entryx="350" entryy="502" entryz="7" rent="0" townid="6" size="22" />
+	<house name="Desert City House #26" houseid="66" entryx="355" entryy="502" entryz="7" rent="0" townid="6" size="22" />
+	<house name="Desert City House #27" houseid="67" entryx="360" entryy="502" entryz="7" rent="0" townid="6" size="22" />
+	<house name="Desert City House #28" houseid="68" entryx="358" entryy="498" entryz="6" rent="0" townid="6" size="18" />
+	<house name="Desert City House #29" houseid="69" entryx="356" entryy="500" entryz="6" rent="0" townid="6" size="28" />
+	<house name="Unnamed House #30" houseid="70" entryx="352" entryy="498" entryz="6" rent="0" townid="6" size="14" />
+	<house name="Unnamed House #31" houseid="71" entryx="352" entryy="500" entryz="6" rent="0" townid="6" size="22" />
+	<house name="Unnamed House #32" houseid="72" entryx="347" entryy="498" entryz="6" rent="0" townid="6" size="14" />
+	<house name="Unnamed House #33" houseid="73" entryx="347" entryy="500" entryz="6" rent="0" townid="6" size="22" />
+	<house name="Unnamed House #34" houseid="74" entryx="351" entryy="497" entryz="5" rent="0" townid="6" size="16" />
+	<house name="Unnamed House #35" houseid="75" entryx="353" entryy="498" entryz="5" rent="0" townid="6" size="16" />
+	<house name="Unnamed House #36" houseid="76" entryx="353" entryy="501" entryz="5" rent="0" townid="6" size="32" />
+	<house name="Unnamed House #38" houseid="77" entryx="347" entryy="500" entryz="4" rent="0" townid="6" size="19" />
+	<house name="Unnamed House #39" houseid="78" entryx="357" entryy="500" entryz="4" rent="0" townid="6" size="19" />
+	<house name="Unnamed House #40" houseid="79" entryx="352" entryy="504" entryz="3" rent="0" townid="6" size="10" />
+	<house name="Karmia CIty House #1" houseid="80" entryx="441" entryy="485" entryz="7" rent="0" townid="2" size="20" />
+	<house name="Karmia CIty House #2" houseid="81" entryx="480" entryy="498" entryz="7" rent="0" townid="2" size="22" />
+	<house name="Karmia CIty House #4" houseid="82" entryx="465" entryy="515" entryz="7" rent="0" townid="2" size="10" />
+	<house name="Karmia CIty House #3" houseid="83" entryx="483" entryy="501" entryz="7" rent="0" townid="2" size="44" />
+	<house name="Karmia CIty House #5" houseid="84" entryx="467" entryy="516" entryz="6" rent="0" townid="2" size="4" />
+	<house name="Karmia CIty House #6" houseid="85" entryx="467" entryy="513" entryz="6" rent="0" townid="2" size="6" />
+	<house name="Karmia CIty House #7" houseid="86" entryx="471" entryy="524" entryz="7" rent="0" townid="2" size="27" />
+	<house name="Karmia CIty House #8" houseid="87" entryx="480" entryy="528" entryz="7" rent="0" townid="2" size="42" />
+	<house name="Karmia CIty House #9" houseid="88" entryx="488" entryy="525" entryz="7" rent="0" townid="2" size="12" />
+	<house name="Karmia CIty House #10" houseid="89" entryx="485" entryy="527" entryz="6" rent="0" townid="2" size="6" />
+	<house name="Karmia CIty House #11" houseid="90" entryx="486" entryy="514" entryz="7" rent="0" townid="2" size="29" />
+	<house name="Karmia CIty House #12" houseid="91" entryx="490" entryy="514" entryz="7" rent="0" townid="2" size="29" />
+	<house name="Karmia CIty House #13" houseid="92" entryx="494" entryy="514" entryz="7" rent="0" townid="2" size="29" />
+	<house name="Karmia CIty House #14" houseid="93" entryx="493" entryy="527" entryz="7" rent="0" townid="2" size="46" />
+	<house name="Karmia CIty House #15" houseid="94" entryx="494" entryy="536" entryz="7" rent="0" townid="2" size="19" />
+	<house name="Karmia CIty House #16" houseid="95" entryx="482" entryy="537" entryz="7" rent="0" townid="2" size="8" />
+	<house name="Karmia CIty House #17" houseid="96" entryx="482" entryy="537" entryz="7" rent="0" townid="2" size="6" />
+	<house name="Karmia CIty House #18" houseid="97" entryx="478" entryy="537" entryz="7" rent="0" townid="2" size="12" />
+	<house name="Karmia CIty House #19" houseid="98" entryx="478" entryy="542" entryz="7" rent="0" townid="2" size="12" />
+	<house name="Karmia CIty House #20" houseid="99" entryx="482" entryy="542" entryz="7" rent="0" townid="2" size="6" />
+	<house name="Karmia CIty House #21" houseid="100" entryx="482" entryy="542" entryz="7" rent="0" townid="2" size="8" />
+	<house name="Karmia CIty House #22" houseid="101" entryx="482" entryy="535" entryz="6" rent="0" townid="2" size="8" />
+	<house name="Karmia CIty House #23" houseid="102" entryx="478" entryy="537" entryz="6" rent="0" townid="2" size="12" />
+	<house name="Karmia CIty House #24" houseid="103" entryx="478" entryy="542" entryz="6" rent="0" townid="2" size="16" />
+	<house name="Karmia CIty House #25" houseid="104" entryx="482" entryy="544" entryz="6" rent="0" townid="2" size="8" />
+	<house name="Karmia CIty House #26" houseid="105" entryx="468" entryy="552" entryz="7" rent="0" townid="2" size="29" />
+	<house name="Karmia CIty House #27" houseid="106" entryx="464" entryy="549" entryz="7" rent="0" townid="2" size="20" />
+	<house name="Karmia CIty House #28" houseid="107" entryx="464" entryy="555" entryz="6" rent="0" townid="2" size="9" />
+	<house name="Karmia CIty House #29" houseid="108" entryx="462" entryy="547" entryz="6" rent="0" townid="2" size="14" />
+	<house name="Karmia CIty House #30" houseid="109" entryx="462" entryy="535" entryz="7" rent="0" townid="2" size="43" />
+	<house name="Karmia CIty House #31" houseid="110" entryx="464" entryy="537" entryz="6" rent="0" townid="2" size="35" />
+	<house name="Karmia CIty House #32" houseid="111" entryx="456" entryy="535" entryz="7" rent="0" townid="2" size="21" />
+	<house name="Karmia CIty House #33" houseid="112" entryx="456" entryy="536" entryz="7" rent="0" townid="2" size="21" />
+	<house name="Karmia CIty House #34" houseid="113" entryx="456" entryy="535" entryz="6" rent="0" townid="2" size="21" />
+	<house name="Karmia CIty House #35" houseid="114" entryx="456" entryy="536" entryz="6" rent="0" townid="2" size="21" />
+	<house name="Karmia CIty House #36" houseid="115" entryx="455" entryy="519" entryz="7" rent="0" townid="2" size="10" />
+	<house name="Karmia CIty House #37" houseid="116" entryx="460" entryy="520" entryz="7" rent="0" townid="2" size="11" />
+	<house name="Karmia CIty House #38" houseid="117" entryx="464" entryy="519" entryz="7" rent="0" townid="2" size="16" />
+	<house name="Karmia CIty House #39" houseid="118" entryx="460" entryy="523" entryz="6" rent="0" townid="2" size="8" />
+	<house name="Karmia City House #40" houseid="119" entryx="461" entryy="523" entryz="6" rent="0" townid="2" size="8" />
+	<house name="Karmia City House #41" houseid="120" entryx="422" entryy="533" entryz="7" rent="0" townid="2" size="37" />
+	<house name="Karmia City House #42" houseid="121" entryx="429" entryy="529" entryz="7" rent="0" townid="2" size="10" />
+	<house name="Karmia City House #43" houseid="122" entryx="427" entryy="523" entryz="7" rent="0" townid="2" size="16" />
+	<house name="Karmia City House #44" houseid="123" entryx="429" entryy="520" entryz="7" rent="0" townid="2" size="12" />
+	<house name="Karmia City House #45" houseid="124" entryx="429" entryy="516" entryz="7" rent="0" townid="2" size="15" />
+	<house name="Karmia City House #46" houseid="125" entryx="429" entryy="516" entryz="6" rent="0" townid="2" size="16" />
+	<house name="Karmia City House #47" houseid="126" entryx="429" entryy="520" entryz="6" rent="0" townid="2" size="12" />
+	<house name="Karmia City House #48" houseid="127" entryx="427" entryy="524" entryz="6" rent="0" townid="2" size="17" />
+	<house name="Karmia City House #49" houseid="128" entryx="429" entryy="529" entryz="6" rent="0" townid="2" size="12" />
+	<house name="Karmia City House #50" houseid="130" entryx="417" entryy="528" entryz="7" rent="0" townid="2" size="10" />
+	<house name="Karmia City House #51" houseid="131" entryx="416" entryy="524" entryz="7" rent="0" townid="2" size="12" />
+	<house name="Karmia City House #52" houseid="132" entryx="416" entryy="519" entryz="7" rent="0" townid="2" size="15" />
+	<house name="Karmia City House #53" houseid="133" entryx="416" entryy="515" entryz="7" rent="0" townid="2" size="12" />
+	<house name="Karmia City House #54" houseid="134" entryx="416" entryy="515" entryz="6" rent="0" townid="2" size="12" />
+	<house name="Karmia City House #55" houseid="135" entryx="416" entryy="519" entryz="6" rent="0" townid="2" size="15" />
+	<house name="Karmia City House #56" houseid="136" entryx="416" entryy="523" entryz="6" rent="0" townid="2" size="12" />
+	<house name="Karmia City House #57" houseid="137" entryx="417" entryy="528" entryz="6" rent="0" townid="2" size="12" />
+	<house name="Karmia City House #58" houseid="138" entryx="497" entryy="500" entryz="7" rent="0" townid="2" size="16" />
+	<house name="Karmia City House #59" houseid="139" entryx="501" entryy="500" entryz="7" rent="0" townid="2" size="21" />
+	<house name="Karmia City House #60" houseid="140" entryx="510" entryy="500" entryz="6" rent="0" townid="2" size="43" />
+	<house name="Karmia City House #61" houseid="141" entryx="513" entryy="504" entryz="7" rent="0" townid="2" size="20" />
+	<house name="Karmia City House #62" houseid="142" entryx="494" entryy="492" entryz="7" rent="0" townid="2" size="53" />
+	<house name="Karmia City House #63" houseid="143" entryx="498" entryy="489" entryz="6" rent="0" townid="2" size="39" />
+	<house name="Karmia City House #64" houseid="144" entryx="532" entryy="485" entryz="7" rent="0" townid="2" size="12" />
+	<house name="Karmia City House #65" houseid="145" entryx="534" entryy="485" entryz="7" rent="0" townid="2" size="26" />
+	<house name="Karmia City House #66" houseid="146" entryx="535" entryy="485" entryz="6" rent="0" townid="2" size="30" />
+	<house name="Karmia City House #67" houseid="147" entryx="536" entryy="484" entryz="5" rent="0" townid="2" size="22" />
+	<house name="Jungle City House #1" houseid="148" entryx="538" entryy="410" entryz="7" rent="0" townid="12" size="17" />
+	<house name="Jungle City House #2" houseid="149" entryx="544" entryy="416" entryz="7" rent="0" townid="12" size="22" />
+	<house name="Jungle City House #3" houseid="150" entryx="539" entryy="422" entryz="7" rent="0" townid="12" size="10" />
+	<house name="Jungle City House #4" houseid="151" entryx="540" entryy="422" entryz="7" rent="0" townid="12" size="10" />
+	<house name="Jungle City House #5" houseid="152" entryx="540" entryy="426" entryz="7" rent="0" townid="12" size="10" />
+	<house name="Jungle City House #6" houseid="153" entryx="537" entryy="434" entryz="7" rent="0" townid="12" size="18" />
+	<house name="Jungle City House #7" houseid="154" entryx="529" entryy="454" entryz="7" rent="0" townid="12" size="23" />
+	<house name="Jungle City House #8" houseid="155" entryx="534" entryy="462" entryz="7" rent="0" townid="12" size="22" />
+	<house name="Jungle City House #9" houseid="156" entryx="539" entryy="467" entryz="7" rent="0" townid="12" size="28" />
+	<house name="Jungle City House #10" houseid="157" entryx="553" entryy="459" entryz="7" rent="0" townid="12" size="23" />
+	<house name="Jungle City House #11" houseid="158" entryx="557" entryy="460" entryz="7" rent="0" townid="12" size="15" />
+	<house name="Jungle City House #12" houseid="159" entryx="557" entryy="465" entryz="7" rent="0" townid="12" size="31" />
+	<house name="Jungle City House #13" houseid="160" entryx="565" entryy="461" entryz="6" rent="0" townid="12" size="16" />
+	<house name="Frosthaven House #1" houseid="161" entryx="269" entryy="568" entryz="7" rent="0" townid="9" size="27" />
+	<house name="Frosthaven House #2" houseid="162" entryx="269" entryy="568" entryz="6" rent="0" townid="9" size="27" />
+	<house name="Frosthaven House #3" houseid="163" entryx="246" entryy="575" entryz="7" rent="0" townid="9" size="42" />
+	<house name="Frosthaven House #4" houseid="164" entryx="246" entryy="587" entryz="7" rent="0" townid="9" size="37" />
+	<house name="Frosthaven House #5" houseid="165" entryx="251" entryy="580" entryz="7" rent="0" townid="9" size="28" />
+	<house name="Frosthaven House #6" houseid="166" entryx="254" entryy="599" entryz="7" rent="0" townid="9" size="84" />
+	<house name="Frosthaven House #7" houseid="167" entryx="265" entryy="597" entryz="7" rent="0" townid="9" size="20" />
+	<house name="Frosthaven House #8" houseid="168" entryx="270" entryy="597" entryz="7" rent="0" townid="9" size="20" />
+	<house name="Venore City House #1" houseid="169" entryx="415" entryy="414" entryz="6" rent="0" townid="7" size="53" />
+	<house name="Venore City House #2" houseid="170" entryx="413" entryy="422" entryz="6" rent="0" townid="7" size="53" />
+	<house name="Venore City House #3" houseid="171" entryx="407" entryy="409" entryz="6" rent="0" townid="7" size="53" />
+	<house name="Venore City House #4" houseid="172" entryx="412" entryy="406" entryz="6" rent="0" townid="7" size="96" />
+	<house name="Venore City House #5" houseid="173" entryx="421" entryy="402" entryz="6" rent="0" townid="7" size="63" />
+	<house name="Venore City House #6" houseid="174" entryx="414" entryy="393" entryz="6" rent="0" townid="7" size="53" />
+	<house name="Venore City House #7" houseid="175" entryx="404" entryy="406" entryz="6" rent="0" townid="7" size="96" />
+	<house name="Venore City House #8" houseid="176" entryx="395" entryy="405" entryz="6" rent="0" townid="7" size="53" />
+	<house name="Venore City House #9" houseid="177" entryx="401" entryy="435" entryz="7" rent="0" townid="7" size="24" />
+	<house name="Venore City House #10" houseid="178" entryx="404" entryy="435" entryz="7" rent="0" townid="7" size="24" />
+	<house name="Venore City House #11" houseid="179" entryx="404" entryy="406" entryz="7" rent="0" townid="7" size="48" />
+	<house name="Venore City House #12" houseid="180" entryx="413" entryy="406" entryz="7" rent="0" townid="7" size="48" />
+	<house name="Tibora House #1" houseid="181" entryx="811" entryy="249" entryz="7" rent="0" townid="17" size="22" />
+	<house name="Tibora House #2" houseid="182" entryx="804" entryy="246" entryz="7" rent="0" townid="17" size="14" />
+	<house name="Tibora House #3" houseid="183" entryx="802" entryy="243" entryz="7" rent="0" townid="17" size="15" />
+	<house name="Tibora House #4" houseid="184" entryx="805" entryy="246" entryz="6" rent="0" townid="17" size="14" />
+	<house name="Tibora House #5" houseid="185" entryx="800" entryy="243" entryz="6" rent="0" townid="17" size="7" />
+	<house name="Tibora House #6" houseid="186" entryx="804" entryy="236" entryz="7" rent="0" townid="17" size="136" />
+	<house name="Tibora House #7" houseid="187" entryx="804" entryy="226" entryz="7" rent="0" townid="17" size="74" />
+	<house name="Tibora House #8" houseid="188" entryx="776" entryy="213" entryz="7" rent="0" townid="17" size="104" />
+	<house name="Tibora House #9" houseid="189" entryx="773" entryy="210" entryz="7" rent="0" townid="17" size="50" />
+	<house name="Tibora House #10" houseid="190" entryx="767" entryy="213" entryz="7" rent="0" townid="17" size="68" />
+	<house name="Tibora House #11" houseid="191" entryx="768" entryy="234" entryz="7" rent="0" townid="17" size="117" />
+	<house name="Tibora House #12" houseid="192" entryx="777" entryy="241" entryz="7" rent="0" townid="17" size="452" />
+	<house name="Tibora House #13" houseid="193" entryx="772" entryy="243" entryz="7" rent="0" townid="17" size="90" />
+	<house name="Zahara House #1" houseid="194" entryx="940" entryy="474" entryz="7" rent="0" townid="16" size="164" />
+	<house name="Zahara House #2" houseid="195" entryx="937" entryy="472" entryz="7" rent="0" townid="16" size="14" />
+	<house name="Zahara House #3" houseid="196" entryx="942" entryy="470" entryz="6" rent="0" townid="16" size="14" />
+	<house name="Zahara House #4" houseid="199" entryx="924" entryy="475" entryz="7" rent="0" townid="16" size="45" />
+	<house name="Zahara House #18" houseid="200" entryx="929" entryy="443" entryz="7" rent="0" townid="16" size="120" />
+	<house name="Zahara House #6" houseid="201" entryx="918" entryy="473" entryz="7" rent="0" townid="16" size="12" />
+	<house name="Zahara House #7" houseid="202" entryx="928" entryy="467" entryz="7" rent="0" townid="16" size="183" />
+	<house name="Zahara House #8" houseid="203" entryx="944" entryy="469" entryz="7" rent="0" townid="16" size="9" />
+	<house name="Zahara House #9" houseid="204" entryx="943" entryy="454" entryz="7" rent="0" townid="16" size="73" />
+	<house name="Zahara House #10" houseid="205" entryx="951" entryy="447" entryz="7" rent="0" townid="16" size="144" />
+	<house name="Zahara House #11" houseid="206" entryx="955" entryy="445" entryz="7" rent="0" townid="16" size="14" />
+	<house name="Zahara House #12" houseid="207" entryx="955" entryy="440" entryz="7" rent="0" townid="16" size="33" />
+	<house name="Zahara House #13" houseid="208" entryx="953" entryy="442" entryz="7" rent="0" townid="16" size="23" />
+	<house name="Zahara House #14" houseid="209" entryx="931" entryy="444" entryz="7" rent="0" townid="16" size="24" />
+	<house name="Zahara House #15" houseid="210" entryx="936" entryy="452" entryz="7" rent="0" townid="16" size="59" />
+	<house name="Zahara House #16" houseid="211" entryx="928" entryy="452" entryz="7" rent="0" townid="16" size="10" />
+	<house name="Zahara House #17" houseid="212" entryx="927" entryy="444" entryz="7" rent="0" townid="16" size="10" />
+	<house name="Zahara House #19" houseid="213" entryx="918" entryy="442" entryz="7" rent="0" townid="16" size="16" />
+	<house name="Zahara House #20" houseid="214" entryx="914" entryy="450" entryz="7" rent="0" townid="16" size="67" />
+	<house name="Zahara House #21" houseid="215" entryx="896" entryy="456" entryz="7" rent="0" townid="16" size="70" />
+	<house name="Zahara House #22" houseid="216" entryx="878" entryy="458" entryz="7" rent="0" townid="16" size="93" />
+	<house name="Zahara House #23" houseid="217" entryx="887" entryy="466" entryz="7" rent="0" townid="16" size="74" />
+	<house name="Zahara House #24" houseid="218" entryx="879" entryy="472" entryz="7" rent="0" townid="16" size="108" />
+	<house name="Zahara House #25" houseid="219" entryx="890" entryy="475" entryz="7" rent="0" townid="16" size="20" />
+	<house name="Zahara House #26" houseid="220" entryx="890" entryy="475" entryz="6" rent="0" townid="16" size="20" />
+	<house name="Zahara House #27" houseid="221" entryx="872" entryy="484" entryz="7" rent="0" townid="16" size="102" />
+	<house name="Zahara House #28" houseid="222" entryx="881" entryy="481" entryz="7" rent="0" townid="16" size="27" />
+	<house name="Zahara House #29" houseid="223" entryx="889" entryy="482" entryz="7" rent="0" townid="16" size="18" />
+	<house name="Zahara House #30" houseid="224" entryx="905" entryy="488" entryz="7" rent="0" townid="16" size="34" />
+	<house name="Zahara House #31" houseid="225" entryx="918" entryy="486" entryz="7" rent="0" townid="16" size="58" />
+	<house name="Zahara House #32" houseid="226" entryx="927" entryy="486" entryz="7" rent="0" townid="16" size="25" />
+	<house name="Zahara House #33" houseid="227" entryx="907" entryy="495" entryz="7" rent="0" townid="16" size="51" />
+	<house name="Zahara House #34" houseid="228" entryx="922" entryy="502" entryz="7" rent="0" townid="16" size="13" />
+	<house name="Zahara House #35" houseid="229" entryx="923" entryy="505" entryz="7" rent="0" townid="16" size="15" />
+	<house name="Zahara House #36" houseid="230" entryx="914" entryy="503" entryz="7" rent="0" townid="16" size="84" />
+	<house name="Zahara House #37" houseid="231" entryx="900" entryy="500" entryz="7" rent="0" townid="16" size="42" />
+	<house name="Zahara House #38" houseid="232" entryx="905" entryy="501" entryz="7" rent="0" townid="16" size="33" />
+	<house name="Enigma City House #1" houseid="233" entryx="660" entryy="614" entryz="7" rent="0" townid="5" size="32" />
+	<house name="Enigma City House #2" houseid="234" entryx="652" entryy="613" entryz="7" rent="0" townid="5" size="33" />
+	<house name="Enigma City House #3" houseid="235" entryx="644" entryy="614" entryz="7" rent="0" townid="5" size="31" />
+	<house name="Enigma City House #4" houseid="236" entryx="638" entryy="621" entryz="7" rent="0" townid="5" size="16" />
+	<house name="Enigma City House #5" houseid="237" entryx="634" entryy="621" entryz="7" rent="0" townid="5" size="13" />
+	<house name="Enigma City House #6" houseid="238" entryx="638" entryy="615" entryz="6" rent="0" townid="5" size="14" />
+	<house name="Enigma City House #7" houseid="239" entryx="638" entryy="618" entryz="6" rent="0" townid="5" size="13" />
+	<house name="Enigma City House #8" houseid="240" entryx="634" entryy="613" entryz="7" rent="0" townid="5" size="31" />
+	<house name="Enigma City House #9" houseid="241" entryx="641" entryy="629" entryz="7" rent="0" townid="5" size="31" />
+	<house name="Enigma City House #10" houseid="242" entryx="638" entryy="628" entryz="6" rent="0" townid="5" size="15" />
+	<house name="Enigma City House #11" houseid="243" entryx="650" entryy="632" entryz="7" rent="0" townid="5" size="38" />
+	<house name="Enigma City House #12" houseid="244" entryx="657" entryy="632" entryz="7" rent="0" townid="5" size="21" />
+	<house name="Enigma City House #13" houseid="245" entryx="660" entryy="636" entryz="6" rent="0" townid="5" size="13" />
+	<house name="Enigma City House #14" houseid="246" entryx="664" entryy="634" entryz="6" rent="0" townid="5" size="13" />
+	<house name="Enigma City House #15" houseid="247" entryx="664" entryy="648" entryz="7" rent="0" townid="5" size="45" />
+	<house name="Enigma City House #16" houseid="248" entryx="673" entryy="648" entryz="7" rent="0" townid="5" size="29" />
+	<house name="Enigma City House #17" houseid="249" entryx="643" entryy="645" entryz="7" rent="0" townid="5" size="36" />
+	<house name="Enigma City House #18" houseid="250" entryx="647" entryy="643" entryz="7" rent="0" townid="5" size="18" />
+	<house name="Enigma City House #19" houseid="251" entryx="632" entryy="643" entryz="7" rent="0" townid="5" size="13" />
+	<house name="Enigma City House #20" houseid="252" entryx="632" entryy="641" entryz="7" rent="0" townid="5" size="13" />
+	<house name="Enigma City House #21" houseid="253" entryx="618" entryy="637" entryz="7" rent="0" townid="5" size="31" />
+	<house name="Enigma City House #22" houseid="254" entryx="614" entryy="645" entryz="7" rent="0" townid="5" size="18" />
+	<house name="Enigma City House #23" houseid="255" entryx="613" entryy="637" entryz="7" rent="0" townid="5" size="30" />
+	<house name="Enigma City House #24" houseid="256" entryx="624" entryy="629" entryz="7" rent="0" townid="5" size="16" />
+	<house name="Enigma City House #25" houseid="258" entryx="621" entryy="620" entryz="7" rent="0" townid="5" size="20" />
+	<house name="Enigma City House #26" houseid="259" entryx="624" entryy="625" entryz="6" rent="0" townid="5" size="34" />
+	<house name="Enigma City House #27" houseid="260" entryx="608" entryy="630" entryz="7" rent="0" townid="5" size="10" />
+	<house name="Enigma City House #28" houseid="261" entryx="610" entryy="629" entryz="6" rent="0" townid="5" size="10" />
+	<house name="Enigma City House #29" houseid="262" entryx="608" entryy="617" entryz="7" rent="0" townid="5" size="36" />
+	<house name="Enigma City House #30" houseid="263" entryx="611" entryy="609" entryz="7" rent="0" townid="5" size="18" />
+	<house name="Enigma City House #31" houseid="264" entryx="610" entryy="612" entryz="6" rent="0" townid="5" size="8" />
+	<house name="Enigma City House #32" houseid="265" entryx="619" entryy="616" entryz="7" rent="0" townid="5" size="21" />
+	<house name="Enigma City House #33" houseid="266" entryx="624" entryy="612" entryz="6" rent="0" townid="5" size="16" />
+	<house name="Enigma City House #34" houseid="267" entryx="607" entryy="603" entryz="7" rent="0" townid="5" size="9" />
+	<house name="Enigma City House #35" houseid="268" entryx="612" entryy="602" entryz="7" rent="0" townid="5" size="6" />
+	<house name="Enigma City House #36" houseid="269" entryx="619" entryy="604" entryz="7" rent="0" townid="5" size="33" />
+	<house name="Enigma City House #37" houseid="270" entryx="609" entryy="600" entryz="6" rent="0" townid="5" size="11" />
+	<house name="Enigma City House #38" houseid="271" entryx="609" entryy="600" entryz="6" rent="0" townid="5" size="8" />
+	<house name="Enigma City House #39" houseid="306" entryx="683" entryy="608" entryz="7" rent="0" townid="5" size="19" />
+	<house name="Enigma City House #40" houseid="307" entryx="683" entryy="605" entryz="7" rent="0" townid="5" size="14" />
+	<house name="Enigma City House #41" houseid="308" entryx="677" entryy="606" entryz="7" rent="0" townid="5" size="6" />
+	<house name="Enigma City House #42" houseid="309" entryx="672" entryy="607" entryz="7" rent="0" townid="5" size="9" />
+	<house name="Enigma City House #43" houseid="310" entryx="674" entryy="604" entryz="6" rent="0" townid="5" size="11" />
+	<house name="Enigma City House #44" houseid="311" entryx="674" entryy="604" entryz="6" rent="0" townid="5" size="8" />
+	<house name="Enigma City House #45" houseid="312" entryx="685" entryy="593" entryz="6" rent="0" townid="5" size="32" />
+	<house name="Enigma City House #46" houseid="313" entryx="686" entryy="587" entryz="7" rent="0" townid="5" size="32" />
+	<house name="Enigma City House #47" houseid="314" entryx="686" entryy="585" entryz="7" rent="0" townid="5" size="45" />
+	<house name="Enigma City House #48" houseid="315" entryx="682" entryy="582" entryz="6" rent="0" townid="5" size="44" />
+	<house name="Enigma City House #49" houseid="316" entryx="679" entryy="567" entryz="7" rent="0" townid="5" size="68" />
+	<house name="Enigma City House #50" houseid="317" entryx="670" entryy="571" entryz="7" rent="0" townid="5" size="101" />
+	<house name="Enigma City House #51" houseid="318" entryx="650" entryy="569" entryz="7" rent="0" townid="5" size="60" />
+	<house name="Enigma City House #52" houseid="319" entryx="638" entryy="580" entryz="7" rent="0" townid="5" size="72" />
+	<house name="Enigma City House #53" houseid="320" entryx="630" entryy="575" entryz="7" rent="0" townid="5" size="38" />
+	<house name="Enigma City House #54" houseid="321" entryx="630" entryy="576" entryz="6" rent="0" townid="5" size="25" />
+	<house name="Enigma City House #55" houseid="322" entryx="632" entryy="589" entryz="7" rent="0" townid="5" size="94" />
+	<house name="Enigma City House #56" houseid="323" entryx="632" entryy="599" entryz="7" rent="0" townid="5" size="32" />
+	<house name="Enigma City House #57" houseid="324" entryx="647" entryy="602" entryz="7" rent="0" townid="5" size="13" />
+	<house name="Enigma City House #58" houseid="325" entryx="652" entryy="602" entryz="7" rent="0" townid="5" size="30" />
+	<house name="Enigma City House #59" houseid="326" entryx="649" entryy="600" entryz="6" rent="0" townid="5" size="15" />
+	<house name="Enigma City House #60" houseid="327" entryx="647" entryy="588" entryz="7" rent="0" townid="5" size="13" />
+	<house name="Enigma City House #61" houseid="328" entryx="656" entryy="593" entryz="7" rent="0" townid="5" size="28" />
+	<house name="Enigma City House #62" houseid="329" entryx="662" entryy="595" entryz="7" rent="0" townid="5" size="32" />
+	<house name="Enigma City House #63" houseid="330" entryx="671" entryy="587" entryz="7" rent="0" townid="5" size="30" />
+	<house name="Enigma City House #64" houseid="331" entryx="662" entryy="597" entryz="7" rent="0" townid="5" size="14" />
+	<house name="Enigma City House #65" houseid="332" entryx="664" entryy="606" entryz="7" rent="0" townid="5" size="16" />
+	<house name="Enigma City House #66" houseid="333" entryx="661" entryy="579" entryz="7" rent="0" townid="5" size="78" />
+	<house name="Enigma City House #67" houseid="334" entryx="698" entryy="600" entryz="7" rent="0" townid="5" size="28" />
+	<house name="Enigma City House #68" houseid="335" entryx="700" entryy="600" entryz="7" rent="0" townid="5" size="24" />
+	<house name="Enigma City House #69" houseid="336" entryx="698" entryy="600" entryz="6" rent="0" townid="5" size="28" />
+	<house name="Enigma City House #70" houseid="337" entryx="707" entryy="619" entryz="7" rent="0" townid="5" size="300" />
+	<house name="Enigma City House #71" houseid="338" entryx="693" entryy="643" entryz="7" rent="0" townid="5" size="37" />
+	<house name="Enigma City House #72" houseid="339" entryx="699" entryy="620" entryz="6" rent="0" townid="5" size="21" />
+	<house name="VIP Island House #1" houseid="341" entryx="530" entryy="1011" entryz="7" rent="0" townid="19" size="24" />
+	<house name="VIP Island House #2" houseid="342" entryx="530" entryy="1004" entryz="7" rent="0" townid="19" size="14" />
+	<house name="VIP Island House #3" houseid="343" entryx="553" entryy="1022" entryz="7" rent="0" townid="19" size="104" />
+	<house name="VIP Island House #4" houseid="344" entryx="542" entryy="1025" entryz="7" rent="0" townid="19" size="40" />
+	<house name="VIP Island House #5" houseid="345" entryx="536" entryy="1025" entryz="7" rent="0" townid="19" size="40" />
+	<house name="VIP Island House #6" houseid="346" entryx="548" entryy="1029" entryz="7" rent="0" townid="19" size="48" />
+	<house name="VIP Island House #7" houseid="347" entryx="541" entryy="1029" entryz="7" rent="0" townid="19" size="48" />
+	<house name="VIP Island House #8" houseid="348" entryx="534" entryy="1029" entryz="7" rent="0" townid="19" size="48" />
+	<house name="VIP Island House #9" houseid="349" entryx="527" entryy="1029" entryz="7" rent="0" townid="19" size="48" />
+	<house name="VIP Island House #10" houseid="350" entryx="509" entryy="1024" entryz="7" rent="0" townid="19" size="46" />
+	<house name="VIP Island House #11" houseid="351" entryx="501" entryy="1008" entryz="7" rent="0" townid="19" size="56" />
+	<house name="VIP Island House #112" houseid="352" entryx="501" entryy="984" entryz="7" rent="0" townid="19" size="28" />
+	<house name="VIP Island House #13" houseid="353" entryx="496" entryy="984" entryz="7" rent="0" townid="19" size="30" />
+	<house name="VIP Island House #14" houseid="354" entryx="493" entryy="985" entryz="7" rent="0" townid="19" size="32" />
+	<house name="VIP Island House #15" houseid="355" entryx="494" entryy="996" entryz="7" rent="0" townid="19" size="54" />
+	<house name="VIP Island House #16" houseid="356" entryx="487" entryy="996" entryz="7" rent="0" townid="19" size="60" />
+	<house name="VIP Island House #17" houseid="357" entryx="482" entryy="996" entryz="7" rent="0" townid="19" size="66" />
+	<house name="VIP Island House #18" houseid="358" entryx="481" entryy="989" entryz="5" rent="0" townid="19" size="16" />
+	<house name="VIP Island House #19" houseid="359" entryx="487" entryy="989" entryz="5" rent="0" townid="19" size="12" />
+	<house name="VIP Island House #20" houseid="360" entryx="490" entryy="989" entryz="5" rent="0" townid="19" size="12" />
+	<house name="VIP Island House #21" houseid="361" entryx="494" entryy="989" entryz="5" rent="0" townid="19" size="16" />
+	<house name="VIP Island House #22" houseid="362" entryx="474" entryy="1003" entryz="7" rent="0" townid="19" size="48" />
+	<house name="VIP Island House #23" houseid="363" entryx="474" entryy="1008" entryz="7" rent="0" townid="19" size="24" />
+	<house name="VIP Island House #24" houseid="364" entryx="457" entryy="1003" entryz="7" rent="0" townid="19" size="20" />
+	<house name="VIP Island House #25" houseid="365" entryx="457" entryy="1008" entryz="7" rent="0" townid="19" size="20" />
+	<house name="VIP Island House #26" houseid="366" entryx="457" entryy="1003" entryz="6" rent="0" townid="19" size="20" />
+	<house name="VIP Island House #27" houseid="367" entryx="457" entryy="1008" entryz="6" rent="0" townid="19" size="20" />
+	<house name="VIP Island House #28" houseid="368" entryx="450" entryy="1004" entryz="7" rent="0" townid="19" size="32" />
+	<house name="VIP Island House #29" houseid="369" entryx="447" entryy="1007" entryz="7" rent="0" townid="19" size="38" />
+	<house name="VIP Island House #30" houseid="370" entryx="447" entryy="1011" entryz="7" rent="0" townid="19" size="20" />
+	<house name="Karmia City House #68" houseid="371" entryx="498" entryy="511" entryz="7" rent="0" townid="2" size="30" />
+</houses>

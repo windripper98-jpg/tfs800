@@ -16,6 +16,18 @@
 	<movevent event="StepIn" itemid="11062" script="tiles.lua" />
 	<movevent event="StepOut" itemid="11063" script="tiles.lua" />
 
+	<!-- Custom citizen teleports by Action ID -->
+	<movevent event="StepIn" actionid="7910" script="citizen_custom.lua" />
+	<movevent event="StepIn" actionid="7911" script="citizen_custom.lua" />
+	<movevent event="StepIn" actionid="7912" script="citizen_custom.lua" />
+	<movevent event="StepIn" actionid="7913" script="citizen_custom.lua" />
+	<movevent event="StepIn" actionid="7914" script="citizen_custom.lua" />
+	<movevent event="StepIn" actionid="7915" script="citizen_custom.lua" />
+	<movevent event="StepIn" actionid="7916" script="citizen_custom.lua" />
+	<movevent event="StepIn" actionid="7917" script="citizen_custom.lua" />
+	<movevent event="StepIn" actionid="7918" script="citizen_custom.lua" />
+	<movevent event="StepIn" actionid="7925" script="citizen_custom.lua" />
+
 	<!-- Traps -->
 	<movevent event="StepIn" itemid="1510" script="trap.lua" />
 	<movevent event="StepOut" itemid="1511" script="trap.lua" />
